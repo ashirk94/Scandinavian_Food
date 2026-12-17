@@ -1,0 +1,41 @@
+﻿@model IEnumerable<Scandinavian_Food.Models.DomainModels.ForumReply>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.ReplyText)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ReplyDate)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.ReplyText)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.ReplyDate)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.ReplyId">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.ReplyId">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.ReplyId">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
