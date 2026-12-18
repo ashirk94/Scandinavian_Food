@@ -1,0 +1,68 @@
+@model ProfileVM
+@{
+    var m = Model.Member;
+    ViewData["Title"] = m.UserName;
+    var country = Model.FavoriteCountry;
+}
+<div class="container container-narrow page">
+    <section class="card profile-card">
+        <span class="avatar avatar-xl" style="--avatar: @Ui.AvatarColor(m.UserName)" aria-hidden="true">@Ui.Initial(m.UserName)</span>
+        <div class="profile-main">
+            <div class="profile-name">
+                <h1>@m.UserName</h1>
+                @if (Model.IsAdmin) { <span class="badge badge-admin">Admin</span> }
+                @if (Model.IsOwnProfile) { <span class="badge badge-you">You</span> }
+            </div>
+            <ul class="profile-facts">
+                <li>Member since <time datetime="@Ui.IsoUtc(m.MemberSince)" data-absolute>@m.MemberSince.ToString("MMMM yyyy")</time></li>
+                @if (country != null)
+                {
+                    <li class="profile-country">@Ui.Flag(country.Code) Favourite: <strong>@country.Name</strong></li>
+                }
+            </ul>
+            @if (!string.IsNullOrWhiteSpace(m.Bio))
+            {
+                <p class="profile-bio">@m.Bio</p>
+            }
+            else if (Model.IsOwnProfile)
+            {
+                <p class="profile-bio muted">You haven't written a bio yet.</p>
+            }
+            @if (Model.IsOwnProfile)
+            {
+                <a class="btn btn-sm" asp-action="Edit">@Ui.Icon("edit") Edit profile</a>
+            }
+        </div>
+    </section>
+
+    <dl class="stat-grid">
+        <div class="card stat"><dt>Posts</dt><dd>@Model.Posts.Count</dd></div>
+        <div class="card stat"><dt>Replies</dt><dd>@Model.ReplyCount</dd></div>
+        <div class="card stat"><dt>Ratings given</dt><dd>@Model.RatingsGiven</dd></div>
+        <div class="card stat" title="Average rating other members gave these posts"><dt>Avg. rating</dt><dd>@(Model.AverageRatingReceived?.ToString("0.0") ?? "–")</dd></div>
+    </dl>
+
+    <section>
+        <h2 class="section-title">Posts by @m.UserName</h2>
+        @if (Model.Posts.Count == 0)
+        {
+            <div class="card empty-state">
+                @Ui.Icon("chat")
+                <p>@(Model.IsOwnProfile ? "You haven't posted yet." : $"{m.UserName} hasn't posted yet.")</p>
+                @if (Model.IsOwnProfile)
+                {
+                    <a class="btn btn-primary" asp-controller="Forum" asp-action="Index">Write your first post</a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="forum-layout">
+                @foreach (var post in Model.Posts)
+                {
+                    <partial name="_PostCard" model="post" />
+                }
+            </div>
+        }
+    </section>
+</div>

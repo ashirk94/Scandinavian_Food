@@ -1,4 +1,4 @@
-@model AdminVM
+﻿@model AdminVM
 @inject UserManager<AppUser> UserManager
 @{
     ViewData["Title"] = "Users · Admin";
@@ -42,7 +42,7 @@
                         <td>
                             <span class="user-cell">
                                 <span class="avatar avatar-sm" style="--avatar: @Ui.AvatarColor(user.UserName)">@Ui.Initial(user.UserName)</span>
-                                @user.UserName
+                                <a class="user-link" asp-controller="Profile" asp-action="Show" asp-route-userName="@user.UserName">@user.UserName</a>
                                 @if (isMe) { <span class="badge badge-you">You</span> }
                             </span>
                         </td>

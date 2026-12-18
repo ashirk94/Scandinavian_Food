@@ -28,11 +28,17 @@ namespace Scandinavian_Food.Controllers
             return View(model);
         }
 
-        public IActionResult History()
+        /// <summary>How this project grew from a 2021 class lab into the current app.</summary>
+        [HttpGet("about")]
+        public IActionResult About()
         {
-            ViewBag.Current = "History";
+            ViewBag.Current = "About";
             return View(ProjectHistory.Eras);
         }
+
+        /// <summary>The page's old address; keeps existing links working.</summary>
+        [HttpGet]
+        public IActionResult History() => RedirectToActionPermanent(nameof(About));
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()

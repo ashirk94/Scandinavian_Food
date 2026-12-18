@@ -15,6 +15,21 @@ namespace Scandinavian_Food.Models.DataLayer
         // Two Norwegian and two Swedish members.
         public static readonly string[] DemoUserNames = { "Ingrid", "Lars", "Astrid", "Sven" };
 
+        // Profile details for the demo accounts: favourite country, bio and join date.
+        private static readonly Dictionary<string, (string Country, string Bio, DateTime Since)> DemoProfiles = new()
+        {
+            [DemoAdminUserName] = (Nordic.NordicCountries.Norway,
+                "Keeps the forum tidy. Has eaten more lefse than is probably wise.", new DateTime(2021, 10, 3, 0, 0, 0, DateTimeKind.Utc)),
+            ["Ingrid"] = (Nordic.NordicCountries.Norway,
+                "Bergen born and raised. Lefse purist and proud defender of brunost.", new DateTime(2022, 2, 14, 0, 0, 0, DateTimeKind.Utc)),
+            ["Lars"] = (Nordic.NordicCountries.Norway,
+                "From Trondheim. Makes fårikål every September, whether anyone asks or not.", new DateTime(2023, 9, 24, 0, 0, 0, DateTimeKind.Utc)),
+            ["Astrid"] = (Nordic.NordicCountries.Sweden,
+                "Stockholm home cook. Cures her own gravlax and has strong opinions about dill.", new DateTime(2024, 6, 21, 0, 0, 0, DateTimeKind.Utc)),
+            ["Sven"] = (Nordic.NordicCountries.Sweden,
+                "Malmö. Still chasing the perfect kanelbulle, one dry batch at a time.", new DateTime(2025, 10, 4, 0, 0, 0, DateTimeKind.Utc))
+        };
+
         /// <summary>
         /// Creates or migrates the database, then seeds either the demo data (demo mode)
         /// or the real admin account (when an admin password is configured).
@@ -59,12 +74,15 @@ namespace Scandinavian_Food.Models.DataLayer
 
         public static async Task SeedDemoDataAsync(SiteDbContext context, UserManager<AppUser> userManager, ILogger logger)
         {
-            await EnsureUserAsync(userManager, DemoAdminUserName, DemoPassword, logger, AdminRole, DemoUserId(DemoAdminUserName));
+            var admin = await EnsureUserAsync(userManager, DemoAdminUserName, DemoPassword, logger, AdminRole, DemoUserId(DemoAdminUserName));
+            await ApplyDemoProfileAsync(userManager, admin);
 
             var users = new List<AppUser>();
             foreach (var name in DemoUserNames)
             {
-                users.Add(await EnsureUserAsync(userManager, name, DemoPassword, logger, id: DemoUserId(name)));
+                var user = await EnsureUserAsync(userManager, name, DemoPassword, logger, id: DemoUserId(name));
+                await ApplyDemoProfileAsync(userManager, user);
+                users.Add(user);
             }
 
             if (await context.ForumPosts.AnyAsync())
@@ -131,6 +149,18 @@ namespace Scandinavian_Food.Models.DataLayer
 
             context.ForumPosts.AddRange(posts);
             await context.SaveChangesAsync();
+        }
+
+        private static async Task ApplyDemoProfileAsync(UserManager<AppUser> userManager, AppUser user)
+        {
+            if (user == null || user.Bio != null || !DemoProfiles.TryGetValue(user.UserName, out var profile))
+            {
+                return;
+            }
+            user.FavoriteCountry = profile.Country;
+            user.Bio = profile.Bio;
+            user.MemberSince = profile.Since;
+            await userManager.UpdateAsync(user);
         }
 
         // Fixed IDs keep a demo login cookie valid after the demo database is reset.

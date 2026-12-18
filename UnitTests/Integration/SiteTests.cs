@@ -36,7 +36,7 @@ namespace UnitTests.Integration
         [InlineData("/")]
         [InlineData("/Forum")]
         [InlineData("/Quiz")]
-        [InlineData("/Home/History")]
+        [InlineData("/about")]
         [InlineData("/Account/LogIn")]
         [InlineData("/Account/Register")]
         public async Task PublicPages_LoadForAnonymousVisitors(string url)
@@ -56,6 +56,27 @@ namespace UnitTests.Integration
             {
                 Assert.Contains(country, html);
             }
+        }
+
+        [Fact]
+        public async Task OldHistoryAddress_RedirectsPermanentlyToAbout()
+        {
+            var response = await browser.Client.GetAsync("/Home/History");
+
+            Assert.Equal(HttpStatusCode.MovedPermanently, response.StatusCode);
+            Assert.Equal("/about", response.Headers.Location?.OriginalString);
+        }
+
+        [Fact]
+        public async Task DarkReader_IsOnlyLockedOutInTheSitesOwnDarkMode()
+        {
+            var html = await browser.GetHtml("/");
+
+            // No lock in the page itself, so Dark Reader can darken the light theme...
+            Assert.DoesNotContain("<meta name=\"darkreader-lock\"", html);
+            // ...and the early theme script adds the lock only when the site is showing its dark theme.
+            Assert.Contains("lock.name = \"darkreader-lock\"", html);
+            Assert.Contains("<meta name=\"color-scheme\" content=\"light dark\"", html);
         }
 
         [Fact]

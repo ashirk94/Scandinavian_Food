@@ -11,6 +11,8 @@ Features:
 - **Forum** with replies and 1–10 ratings (one rating per member per post).
 - **Quiz** with ten fact-checked questions across Norway, Sweden, Denmark, Finland and Iceland, each with an
   explanation.
+- **Member profiles** with a bio, favourite Nordic country, activity stats and post history; members can edit
+  their profile and change their password.
 - **Accounts and moderation** with ASP.NET Core Identity, an Admin role, and admin pages for users, posts,
   replies and ratings.
 - **Project history** page tracing the app from its first lab in 2021 to today.

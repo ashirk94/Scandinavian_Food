@@ -1,4 +1,4 @@
-@model ForumPost
+﻿@model ForumPost
 @{
     var compact = ViewData["Compact"] as bool? ?? false;
     var poster = Model.Poster?.UserName;
@@ -8,7 +8,14 @@
     <div class="post-body">
         <div class="post-meta">
             <span class="avatar avatar-sm" style="--avatar: @Ui.AvatarColor(poster)">@Ui.Initial(poster)</span>
-            <strong>@Ui.DisplayName(poster)</strong>
+            @if (poster != null)
+            {
+                <a class="user-link" asp-controller="Profile" asp-action="Show" asp-route-userName="@poster">@poster</a>
+            }
+            else
+            {
+                <strong>@Ui.DisplayName(poster)</strong>
+            }
             <span class="dot" aria-hidden="true">·</span>
             <time datetime="@Ui.IsoUtc(Model.PostDate)">@Ui.ShortDate(Model.PostDate)</time>
         </div>
@@ -24,7 +31,7 @@
                 <li class="reply">
                     <span class="avatar avatar-xs" style="--avatar: @Ui.AvatarColor(replier)">@Ui.Initial(replier)</span>
                     <div class="reply-content">
-                        <div class="reply-meta"><strong>@Ui.DisplayName(replier)</strong><time datetime="@Ui.IsoUtc(reply.ReplyDate)">@Ui.ShortDate(reply.ReplyDate)</time></div>
+                        <div class="reply-meta">@if (replier != null) {<a class="user-link" asp-controller="Profile" asp-action="Show" asp-route-userName="@replier">@replier</a>} else {<strong>@Ui.DisplayName(replier)</strong>} <time datetime="@Ui.IsoUtc(reply.ReplyDate)">@Ui.ShortDate(reply.ReplyDate)</time></div>
                         <p class="reply-text">@reply.ReplyText</p>
                     </div>
                 </li>

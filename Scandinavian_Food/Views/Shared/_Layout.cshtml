@@ -13,6 +13,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <title>@(string.IsNullOrEmpty(title) ? "Scandinavian Food" : $"{title} · Scandinavian Food")</title>
     <meta name="description" content="A community forum and quiz about Scandinavian food, built with ASP.NET Core MVC, Entity Framework Core and ASP.NET Core Identity." />
     <meta property="og:title" content="Scandinavian Food" />
@@ -21,10 +22,18 @@
     <meta name="theme-color" content="#0e131b" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="~/images/favicon.svg" type="image/svg+xml" />
     <script>
-        // Apply a saved light/dark choice before the page draws, so it never flashes the wrong theme.
+        // Runs before the page draws: apply the saved light/dark choice so the wrong theme never flashes.
+        // In dark mode, also tell the Dark Reader extension to step aside, since the site is already dark.
+        // In light mode it's left alone, so Dark Reader users still get their own dark version.
         try {
-            const theme = localStorage.getItem("theme");
-            if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+            const saved = localStorage.getItem("theme");
+            const dark = saved === "dark" || (saved !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+            document.documentElement.dataset.theme = dark ? "dark" : "light";
+            if (dark) {
+                const lock = document.createElement("meta");
+                lock.name = "darkreader-lock";
+                document.head.appendChild(lock);
+            }
         } catch { }
     </script>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -60,7 +69,7 @@
                     <li><a class="nav-link" aria-current="@Aria("Home")" asp-controller="Home" asp-action="Index">Home</a></li>
                     <li><a class="nav-link" aria-current="@Aria("Forum")" asp-controller="Forum" asp-action="Index">Forum</a></li>
                     <li><a class="nav-link" aria-current="@Aria("Quiz")" asp-controller="Quiz" asp-action="Index">Quiz</a></li>
-                    <li><a class="nav-link" aria-current="@Aria("History")" asp-controller="Home" asp-action="History">History</a></li>
+                    <li><a class="nav-link" aria-current="@Aria("About")" asp-controller="Home" asp-action="About">About</a></li>
                     @if (isAdmin)
                     {
                         <li><a class="nav-link" aria-current="@Aria("Admin")" asp-controller="Admin" asp-action="Index">Admin</a></li>
@@ -77,10 +86,10 @@
                     @if (signedIn)
                     {
                         <li>
-                            <span class="user-chip">
+                            <a class="user-chip" asp-controller="Profile" asp-action="Show" asp-route-userName="@userName" aria-current="@Aria("Profile")" title="Your profile">
                                 <span class="avatar avatar-xs" style="--avatar: @Ui.AvatarColor(userName)">@Ui.Initial(userName)</span>
                                 @userName
-                            </span>
+                            </a>
                         </li>
                         <li>
                             <form method="post" asp-controller="Account" asp-action="LogOut">
@@ -120,7 +129,7 @@
             <ul class="footer-links">
                 <li><a asp-controller="Forum" asp-action="Index">Forum</a></li>
                 <li><a asp-controller="Quiz" asp-action="Index">Quiz</a></li>
-                <li><a asp-controller="Home" asp-action="History">Project history</a></li>
+                <li><a asp-controller="Home" asp-action="About">About this project</a></li>
             </ul>
             <span>Built with ASP.NET Core &amp; EF Core · @DateTime.UtcNow.Year</span>
         </div>

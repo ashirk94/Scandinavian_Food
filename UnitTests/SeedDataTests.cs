@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -58,7 +58,10 @@ namespace UnitTests
 
             foreach (var name in SeedData.DemoUserNames)
             {
-                Assert.NotNull(await users.FindByNameAsync(name));
+                var member = await users.FindByNameAsync(name);
+                Assert.NotNull(member);
+                Assert.False(string.IsNullOrWhiteSpace(member.Bio));
+                Assert.NotNull(Scandinavian_Food.Models.Nordic.NordicCountries.Get(member.FavoriteCountry));
             }
 
             var posts = await context.ForumPosts.Include(p => p.ForumReplies).Include(p => p.Poster).ToListAsync();
