@@ -11,7 +11,7 @@ using Scandinavian_Food.Models;
 namespace Scandinavian_Food.Migrations
 {
     [DbContext(typeof(SiteDbContext))]
-    [Migration("20261217224435_InitialCreate")]
+    [Migration("20261218020905_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -344,7 +344,8 @@ namespace Scandinavian_Food.Migrations
                 {
                     b.HasOne("Scandinavian_Food.Models.DomainModels.AppUser", "Poster")
                         .WithMany()
-                        .HasForeignKey("PosterId");
+                        .HasForeignKey("PosterId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Poster");
                 });
@@ -359,7 +360,8 @@ namespace Scandinavian_Food.Migrations
 
                     b.HasOne("Scandinavian_Food.Models.DomainModels.AppUser", "Rater")
                         .WithMany()
-                        .HasForeignKey("RaterId");
+                        .HasForeignKey("RaterId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Rater");
                 });
@@ -374,7 +376,8 @@ namespace Scandinavian_Food.Migrations
 
                     b.HasOne("Scandinavian_Food.Models.DomainModels.AppUser", "Replier")
                         .WithMany()
-                        .HasForeignKey("ReplierId");
+                        .HasForeignKey("ReplierId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Replier");
                 });

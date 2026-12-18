@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Scandinavian_Food.Controllers;
 using Scandinavian_Food.Models.DomainModels;
 using Scandinavian_Food.Models.Repositories;
@@ -38,6 +38,30 @@ namespace UnitTests
             post.ForumRatings.Add(new ForumRating { Rating = 9 });
             post.ForumRatings.Add(new ForumRating { Rating = 6 });
             Assert.Equal(7.5, post.AverageRating);
+        }
+
+        [Fact]
+        public async Task FakeRepo_Update_ReplacesThePost()
+        {
+            var repo = new FakePostRepo();
+            await repo.Insert(new ForumPost { Text = "before", ForumPostId = 5 });
+
+            await repo.Update(new ForumPost { Text = "after", ForumPostId = 5 });
+
+            Assert.Equal("after", (await repo.GetById(5)).Text);
+            Assert.Single(repo.ForumPosts);
+        }
+
+        [Fact]
+        public async Task FakeRepo_Delete_RemovesOnlyThatPost()
+        {
+            var repo = new FakePostRepo();
+            await repo.Insert(new ForumPost { Text = "keep", ForumPostId = 1 });
+            await repo.Insert(new ForumPost { Text = "remove", ForumPostId = 2 });
+
+            await repo.Delete(2);
+
+            Assert.Equal(new[] { "keep" }, repo.ForumPosts.Select(p => p.Text));
         }
 
         [Fact]

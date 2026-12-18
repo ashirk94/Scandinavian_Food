@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Scandinavian_Food.Models;
@@ -70,3 +70,6 @@ static string ResolveSqlitePath(string connectionString, string contentRoot)
     }
     return csb.ToString();
 }
+
+// Lets the integration tests start the app with WebApplicationFactory<Program>.
+public partial class Program { }

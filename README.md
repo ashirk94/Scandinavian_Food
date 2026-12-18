@@ -1,5 +1,7 @@
 # Scandinavian_Food
 
+[![CI](https://github.com/ashirk94/Scandinavian_Food/actions/workflows/ci.yml/badge.svg)](https://github.com/ashirk94/Scandinavian_Food/actions/workflows/ci.yml)
+
 An ASP.NET Core MVC site about Scandinavian food, with a forum (posts, replies, ratings), a quiz, and user
 registration/login with an admin role. Originally built while learning ASP.NET Core in CS 295 and CS 296 at
 Lane Community College, and since modernized to .NET 10 with a local SQLite database.
@@ -94,6 +96,16 @@ The admin account settings are deliberately not in this file. Set `Admin:Passwor
 ```powershell
 dotnet test
 ```
+
+The `UnitTests` project has two kinds of tests:
+
+- **Unit tests** for the quiz grading, seeding, view helpers and content.
+- **Integration tests** (`UnitTests/Integration`) that start the real app in memory with a throwaway demo
+  database and drive it over HTTP like a browser: logging in, posting forms with anti-forgery tokens, and
+  checking that admin pages are protected and moderation keeps content intact.
+
+GitHub Actions (`.github/workflows/ci.yml`) builds the app with warnings treated as errors and runs every test on
+each push to `main` and each pull request.
 
 ## Database migrations
 

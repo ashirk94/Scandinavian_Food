@@ -173,7 +173,8 @@ namespace Scandinavian_Food.Migrations
                         name: "FK_ForumPosts_AspNetUsers_PosterId",
                         column: x => x.PosterId,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
                 });
 
             migrationBuilder.CreateTable(
@@ -193,7 +194,8 @@ namespace Scandinavian_Food.Migrations
                         name: "FK_ForumRating_AspNetUsers_RaterId",
                         column: x => x.RaterId,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
                     table.ForeignKey(
                         name: "FK_ForumRating_ForumPosts_ForumPostId",
                         column: x => x.ForumPostId,
@@ -220,7 +222,8 @@ namespace Scandinavian_Food.Migrations
                         name: "FK_ForumReply_AspNetUsers_ReplierId",
                         column: x => x.ReplierId,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
                     table.ForeignKey(
                         name: "FK_ForumReply_ForumPosts_ForumPostId",
                         column: x => x.ForumPostId,
