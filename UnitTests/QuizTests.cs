@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Scandinavian_Food.Controllers;
 using Scandinavian_Food.Models.Quiz;
 using Scandinavian_Food.Models.ViewModels;
@@ -24,6 +24,7 @@ namespace UnitTests
                 Assert.Contains(q.Options, o => o.Key == q.CorrectKey);
                 Assert.Equal(q.Options.Count, q.Options.Select(o => o.Key).Distinct().Count());
                 Assert.False(string.IsNullOrWhiteSpace(q.Explanation));
+                Assert.NotNull(q.CountryInfo); // every question is tagged with a known Nordic country
             });
         }
 

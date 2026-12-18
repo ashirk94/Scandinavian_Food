@@ -1,4 +1,4 @@
-@model QuizVM
+﻿@model QuizVM
 @{
     ViewData["Title"] = "Quiz";
     var result = Model.Result;
@@ -7,7 +7,7 @@
     <header class="page-header">
         <span class="eyebrow">Test yourself</span>
         <h1>How well do you know Scandinavian food?</h1>
-        <p>@Model.Questions.Count questions. You'll see an explanation for each answer when you're done.</p>
+        <p>@Model.Questions.Count questions from across the North. You'll see an explanation for each answer when you're done.</p>
     </header>
 
     @if (result != null)
@@ -38,7 +38,13 @@
                     <div class="result-head">
                         <span class="result-icon">@Ui.Icon(r.IsCorrect ? "check" : "x")</span>
                         <div>
-                            <span class="question-number">Question @index · @(r.IsCorrect ? "Correct" : "Incorrect")</span>
+                            <span class="question-meta">
+                                <span class="question-number">Question @index · @(r.IsCorrect ? "Correct" : "Incorrect")</span>
+                                @if (r.Question.CountryInfo != null)
+                                {
+                                    <span class="country-tag">@Ui.Flag(r.Question.Country) @r.Question.CountryInfo.Name</span>
+                                }
+                            </span>
                             <h3>@r.Question.Prompt</h3>
                         </div>
                     </div>
@@ -72,7 +78,13 @@
                     Model.Answers.TryGetValue(q.Id, out var selected);
                     <fieldset class="card question">
                         <legend>
-                            <span class="question-number">Question @index of @Model.Questions.Count</span>
+                            <span class="question-meta">
+                                <span class="question-number">Question @index of @Model.Questions.Count</span>
+                                @if (q.CountryInfo != null)
+                                {
+                                    <span class="country-tag">@Ui.Flag(q.Country) @q.CountryInfo.Name</span>
+                                }
+                            </span>
                             <span class="question-prompt">@q.Prompt</span>
                         </legend>
                         <div class="options">

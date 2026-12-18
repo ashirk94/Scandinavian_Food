@@ -1,4 +1,4 @@
-@inject SignInManager<AppUser> SignInManager
+﻿@inject SignInManager<AppUser> SignInManager
 @inject DemoOptions Demo
 @{
     var current = ViewBag.Current as string;
@@ -20,6 +20,13 @@
     <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0e131b" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="~/images/favicon.svg" type="image/svg+xml" />
+    <script>
+        // Apply a saved light/dark choice before the page draws, so it never flashes the wrong theme.
+        try {
+            const theme = localStorage.getItem("theme");
+            if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+        } catch { }
+    </script>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
@@ -61,6 +68,12 @@
                 </ul>
 
                 <ul class="nav-account">
+                    <li>
+                        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark mode" title="Switch between light and dark mode">
+                            @Ui.Icon("moon", "icon-moon")
+                            @Ui.Icon("sun", "icon-sun")
+                        </button>
+                    </li>
                     @if (signedIn)
                     {
                         <li>

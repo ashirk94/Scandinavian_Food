@@ -4,32 +4,45 @@
    ===================================================================== */
 
 /* ---------- Tokens ---------- */
-:root {
-    color-scheme: light dark;
+/* Each colour is light-dark(light, dark). The browser picks one from color-scheme:
+   the visitor's system setting by default, or the header toggle (data-theme on <html>). */
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
-    --bg: #f7f4ee;            /* warm paper */
-    --bg-tint: #efe9df;       /* birch */
-    --surface: #ffffff;
-    --surface-2: #fbf9f5;
-    --ink: #1c2830;           /* slate */
-    --ink-soft: #3a4a55;
-    --muted: #64737d;
-    --line: #e3dccf;
-    --line-strong: #d3cabb;
+:root {
+    --bg: light-dark(#f7f4ee, #0e131b); /* warm paper */
+    --bg-tint: light-dark(#efe9df, #121a26); /* birch */
+    --surface: light-dark(#ffffff, #161e2b);
+    --surface-2: light-dark(#fbf9f5, #1a2332);
+    --ink: light-dark(#1c2830, #e9edf3); /* slate */
+    --ink-soft: light-dark(#3a4a55, #c8d0dc);
+    --muted: light-dark(#64737d, #93a0b3);
+    --line: light-dark(#e3dccf, #253045);
+    --line-strong: light-dark(#d3cabb, #323f58);
 
     /* Colours of the Norwegian flag: navy (primary) and red (accent). */
-    --fjord: #00205b;         /* primary: Norwegian flag blue */
-    --fjord-strong: #00163f;
-    --fjord-soft: #e4e9f4;
-    --lingon: #ba0c2f;        /* accent: Norwegian flag red */
-    --lingon-soft: #fae3e7;
+    --fjord: light-dark(#00205b, #8cb3f5); /* primary: Norwegian flag blue */
+    --fjord-strong: light-dark(#00163f, #b9d0fa);
+    --fjord-soft: light-dark(#e4e9f4, #19254a);
+    --lingon: light-dark(#ba0c2f, #ec4555); /* accent: Norwegian flag red, lifted just enough to read on dark */
+    --lingon-soft: light-dark(#fae3e7, #36161b);
     --flag-red: #ba0c2f;
     --flag-blue: #00205b;
     --flag-white: #ffffff;
-    --moss: #2f6f4e;          /* success */
-    --moss-soft: #e2f0e7;
-    --amber: #a8620c;
-    --amber-soft: #fbefd9;
+    /* Solid fills behind white text: the flag colours, with a brighter blue in dark mode. */
+    --solid-blue: light-dark(#00205b, #2c58ba);
+    --solid-blue-hover: light-dark(#00163f, #244a9e);
+    --moss: light-dark(#2f6f4e, #7fcba0); /* success */
+    --moss-soft: light-dark(#e2f0e7, #1b3428);
+    --amber: light-dark(#a8620c, #f0b45e);
+    --amber-soft: light-dark(#fbefd9, #3a2c17);
+
+    --shadow-tint: light-dark(rgb(28 40 48 / 0.06), rgb(0 0 0 / 0.3));
+    --shadow-deep: light-dark(rgb(28 40 48 / 0.2), rgb(0 0 0 / 0.55));
+    --shadow-sm: 0 1px 2px var(--shadow-tint);
+    --shadow: 0 1px 2px var(--shadow-tint), 0 8px 24px -12px var(--shadow-deep);
+    --shadow-lg: 0 2px 4px var(--shadow-tint), 0 24px 48px -20px var(--shadow-deep);
 
     --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
@@ -38,41 +51,10 @@
     --radius-sm: 8px;
     --radius: 14px;
     --radius-lg: 22px;
-    --shadow-sm: 0 1px 2px rgb(28 40 48 / 0.06);
-    --shadow: 0 1px 2px rgb(28 40 48 / 0.05), 0 8px 24px -12px rgb(28 40 48 / 0.18);
-    --shadow-lg: 0 2px 4px rgb(28 40 48 / 0.04), 0 24px 48px -20px rgb(28 40 48 / 0.30);
 
     --container: 1120px;
     --gutter: clamp(1rem, 4vw, 2rem);
     --ease: cubic-bezier(.2, .7, .2, 1);
-}
-
-@media (prefers-color-scheme: dark) {
-    :root {
-        --bg: #0e131b;
-        --bg-tint: #121a26;
-        --surface: #161e2b;
-        --surface-2: #1a2332;
-        --ink: #e9edf3;
-        --ink-soft: #c8d0dc;
-        --muted: #93a0b3;
-        --line: #253045;
-        --line-strong: #323f58;
-
-        --fjord: #9db8ea;
-        --fjord-strong: #c3d4f3;
-        --fjord-soft: #19254a;
-        --lingon: #ff7f8f;
-        --lingon-soft: #3d1a24;
-        --moss: #7fcba0;
-        --moss-soft: #1b3428;
-        --amber: #f0b45e;
-        --amber-soft: #3a2c17;
-
-        --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
-        --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
-        --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 48px -20px rgb(0 0 0 / 0.6);
-    }
 }
 
 /* ---------- Base ---------- */
@@ -91,6 +73,7 @@ body {
     font-size: 1rem;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+    transition: background-color .25s var(--ease), color .25s var(--ease);
 }
 
 main { flex: 1; }
@@ -145,7 +128,7 @@ code {
     position: absolute;
     left: 1rem; top: -3rem;
     z-index: 100;
-    background: var(--fjord);
+    background: var(--solid-blue);
     color: #fff;
     padding: .5rem 1rem;
     border-radius: var(--radius-sm);
@@ -265,6 +248,33 @@ code {
     color: var(--ink-soft);
 }
 
+/* Light/dark toggle: shows a moon in light mode and a sun in dark mode. */
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem; height: 2.5rem;
+    flex: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: background .15s var(--ease), color .15s var(--ease), transform .2s var(--ease);
+}
+.theme-toggle:hover { background: var(--bg-tint); color: var(--ink); }
+.theme-toggle:active { transform: rotate(-20deg); }
+.theme-toggle svg { width: 23px; height: 23px; }
+.theme-toggle .icon-moon { color: var(--fjord); }
+.theme-toggle .icon-sun { color: var(--amber); }
+.theme-toggle .icon-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-toggle .icon-sun { display: block; }
+    :root:not([data-theme="light"]) .theme-toggle .icon-moon { display: none; }
+}
+
 .nav-toggle {
     display: none;
     margin-left: auto;
@@ -279,7 +289,7 @@ code {
 }
 .nav-toggle svg { width: 20px; height: 20px; }
 
-@media (max-width: 760px) {
+@media (max-width: 980px) {
     .nav { flex-wrap: wrap; gap: 0; }
     .nav-toggle { display: inline-flex; }
     .nav-menu {
@@ -295,11 +305,12 @@ code {
     .nav-account { border-top: 1px solid var(--line); padding-top: .5rem; }
     .nav-link { border-radius: 10px; padding: .65rem .8rem; }
     .user-chip { align-self: flex-start; margin: .25rem 0; }
+    .nav-account .theme-toggle { margin: .25rem 0; }
 }
 
 /* ---------- Demo strip & flash messages ---------- */
 .demo-strip {
-    background: var(--fjord);
+    background: light-dark(#00205b, #14254d);
     color: #f2f7f9;
     font-size: .875rem;
 }
@@ -320,11 +331,8 @@ code {
     text-transform: uppercase;
     padding: .15rem .55rem;
     border-radius: 999px;
-    background: var(--lingon);
+    background: var(--flag-red);
     color: #fff;
-}
-@media (prefers-color-scheme: dark) {
-    .demo-strip { background: #14254d; }
 }
 
 /* A thin band in the Norwegian flag's colours across the top of every page. */
@@ -377,13 +385,10 @@ code {
 .btn:active { transform: translateY(0); }
 .btn svg { width: 18px; height: 18px; }
 
-.btn-primary { --btn-bg: var(--fjord); --btn-fg: #fff; --btn-border: var(--fjord); }
-.btn-primary:hover { --btn-bg: var(--fjord-strong); border-color: var(--fjord-strong); }
-@media (prefers-color-scheme: dark) {
-    .btn-primary { --btn-fg: #0d1a1f; }
-}
-.btn-danger { --btn-bg: var(--lingon); --btn-fg: #fff; --btn-border: var(--lingon); }
-.btn-danger:hover { border-color: var(--lingon); filter: brightness(.95); }
+.btn-primary { --btn-bg: var(--solid-blue); --btn-fg: #fff; --btn-border: var(--solid-blue); }
+.btn-primary:hover { --btn-bg: var(--solid-blue-hover); border-color: var(--solid-blue-hover); }
+.btn-danger { --btn-bg: var(--flag-red); --btn-fg: #fff; --btn-border: var(--flag-red); }
+.btn-danger:hover { border-color: var(--flag-red); filter: brightness(1.08); }
 .btn-ghost { --btn-bg: transparent; --btn-border: transparent; --btn-fg: var(--ink-soft); }
 .btn-ghost:hover { --btn-bg: var(--bg-tint); border-color: transparent; box-shadow: none; }
 .btn-sm { padding: .4rem .85rem; font-size: .85rem; }
@@ -688,7 +693,7 @@ code {
     color: var(--muted);
 }
 .progress-track { flex: 1; height: 6px; background: var(--bg-tint); border-radius: 999px; overflow: hidden; }
-.progress-bar { height: 100%; width: 0; background: var(--fjord); border-radius: inherit; transition: width .3s var(--ease); }
+.progress-bar { height: 100%; width: 0; background: var(--solid-blue); border-radius: inherit; transition: width .3s var(--ease); }
 
 .question { margin: 0; min-width: 0; } /* keeps the .card border and padding */
 .question-number { font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--lingon); }
@@ -727,7 +732,7 @@ code {
     transition: all .15s var(--ease);
 }
 .option input:checked + label { border-color: var(--fjord); background: var(--fjord-soft); box-shadow: 0 0 0 1px var(--fjord) inset; }
-.option input:checked + label .option-key { background: var(--fjord); color: #fff; }
+.option input:checked + label .option-key { background: var(--solid-blue); color: #fff; }
 .option input:focus-visible + label { outline: 3px solid color-mix(in srgb, var(--fjord) 50%, transparent); outline-offset: 2px; }
 
 .quiz-submit { display: flex; justify-content: center; margin-top: 2rem; }
@@ -793,6 +798,7 @@ code {
 .admin-tabs a[aria-current="page"] { color: var(--fjord); border-bottom-color: var(--fjord); }
 
 .table-wrap {
+    position: relative; /* keeps visually-hidden labels inside the scroll area */
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius);
@@ -904,3 +910,34 @@ code {
 .milestone-cols ul { margin: 0; padding-left: 1.1rem; font-size: .925rem; color: var(--ink-soft); display: grid; gap: .3rem; }
 @media (max-width: 640px) { .milestone-cols { grid-template-columns: 1fr; } }
 .result.is-correct .question-number { color: var(--moss); }
+
+/* ---------- Nordic countries ---------- */
+.flag {
+    display: inline-block;
+    height: 1em;
+    width: auto;
+    vertical-align: -0.12em;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+    flex: none;
+}
+.country-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 1rem; }
+.country { display: grid; align-content: start; gap: .75rem; }
+.country-head { display: flex; align-items: center; gap: .75rem; }
+.country-head .flag { height: 1.9rem; border-radius: 4px; }
+.country-head h3 { margin: 0; line-height: 1.1; }
+.country p { margin: 0; color: var(--muted); font-size: .925rem; }
+.dish-list { list-style: none; margin: 0; padding: .75rem 0 0; border-top: 1px solid var(--line); display: grid; gap: .45rem; font-size: .9rem; }
+.dish-list strong { display: block; color: var(--ink); font-weight: 600; }
+.dish-list .muted { font-size: .85rem; }
+
+.question-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
+.country-tag {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .1rem .55rem .1rem .45rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: .78rem; font-weight: 600;
+    color: var(--ink-soft);
+    background: var(--surface-2);
+}

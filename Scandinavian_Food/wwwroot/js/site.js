@@ -1,4 +1,4 @@
-// Scandinavian Food — small progressive enhancements. The site works without JavaScript.
+﻿// Scandinavian Food — small progressive enhancements. The site works without JavaScript.
 (() => {
     "use strict";
 
@@ -10,6 +10,27 @@
             const open = menu.classList.toggle("is-open");
             toggle.setAttribute("aria-expanded", String(open));
         });
+    }
+
+    // Light/dark toggle. Without a saved choice the site follows the system setting.
+    const themeToggle = document.querySelector("[data-theme-toggle]");
+    if (themeToggle) {
+        const root = document.documentElement;
+        const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+        const current = () => root.dataset.theme || (systemDark.matches ? "dark" : "light");
+        const label = () => {
+            const next = current() === "dark" ? "light" : "dark";
+            themeToggle.setAttribute("aria-label", `Switch to ${next} mode`);
+            themeToggle.title = `Switch to ${next} mode`;
+        };
+        themeToggle.addEventListener("click", () => {
+            const next = current() === "dark" ? "light" : "dark";
+            root.dataset.theme = next;
+            try { localStorage.setItem("theme", next); } catch { }
+            label();
+        });
+        systemDark.addEventListener("change", label);
+        label();
     }
 
     // Show <time datetime="...Z"> values in the reader's own time zone, relative when recent.

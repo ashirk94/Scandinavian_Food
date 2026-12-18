@@ -7,7 +7,8 @@ Lane Community College, and since modernized to .NET 10 with a local SQLite data
 Features:
 
 - **Forum** with replies and 1–10 ratings (one rating per member per post).
-- **Quiz** with eight fact-checked questions and an explanation for every answer.
+- **Quiz** with ten fact-checked questions across Norway, Sweden, Denmark, Finland and Iceland, each with an
+  explanation.
 - **Accounts and moderation** with ASP.NET Core Identity, an Admin role, and admin pages for users, posts,
   replies and ratings.
 - **Project history** page tracing the app from its first lab in 2021 to today.

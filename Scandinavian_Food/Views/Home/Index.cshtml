@@ -1,4 +1,4 @@
-@model HomeVM
+﻿@model HomeVM
 @{
     ViewData["Title"] = null;
 }
@@ -8,8 +8,8 @@
             <span class="eyebrow rise">Velkommen til bords · Welcome to the table</span>
             <h1 class="rise rise-2">Lefse, gravlax &amp; <em>everything</em> in between.</h1>
             <p class="hero-lead rise rise-3">
-                A home for Norwegian and Swedish cooking. Swap recipes and stories in the forum, rate other
-                people's posts, and find out how much you really know about Scandinavian food.
+                A home for Scandinavian cooking, from Norwegian lefse to Swedish kanelbullar and Danish
+                smørrebrød. Swap recipes in the forum, rate other people's posts, and test what you know.
             </p>
             <div class="cluster rise rise-3">
                 <a class="btn btn-primary btn-lg" asp-controller="Forum" asp-action="Index">Browse the forum @Ui.Icon("arrow-right")</a>
@@ -63,6 +63,39 @@
     <div class="container">
         <div class="section-head">
             <div>
+                <span class="eyebrow">Across the North</span>
+                <h2>Scandinavia and its neighbours</h2>
+                <p>Norway, Sweden and Denmark, plus Nordic cousins Finland and Iceland.</p>
+            </div>
+        </div>
+        <div class="country-grid">
+            @foreach (var country in NordicCountries.All)
+            {
+                <article class="card country">
+                    <header class="country-head">
+                        @Ui.Flag(country.Code)
+                        <div>
+                            <h3>@country.Name</h3>
+                            <span class="muted small" lang="@country.Code.ToLowerInvariant()">@country.NativeName</span>
+                        </div>
+                    </header>
+                    <p>@country.Intro</p>
+                    <ul class="dish-list">
+                        @foreach (var dish in country.Dishes)
+                        {
+                            <li><strong>@dish.Name</strong> <span class="muted">@dish.Description</span></li>
+                        }
+                    </ul>
+                </article>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-head">
+            <div>
                 <span class="eyebrow">From the forum</span>
                 <h2>Latest discussions</h2>
             </div>
@@ -88,7 +121,7 @@
     </div>
 </section>
 
-<section class="section section-alt">
+<section class="section">
     <div class="container">
         <div class="section-head">
             <div>
