@@ -69,6 +69,7 @@
                     <li><a class="nav-link" aria-current="@Aria("Home")" asp-controller="Home" asp-action="Index">Home</a></li>
                     <li><a class="nav-link" aria-current="@Aria("Forum")" asp-controller="Forum" asp-action="Index">Forum</a></li>
                     <li><a class="nav-link" aria-current="@Aria("Quiz")" asp-controller="Quiz" asp-action="Index">Quiz</a></li>
+                    <li><a class="nav-link" aria-current="@Aria("History")" asp-controller="Home" asp-action="FoodHistory">History</a></li>
                     <li><a class="nav-link" aria-current="@Aria("About")" asp-controller="Home" asp-action="About">About</a></li>
                     @if (isAdmin)
                     {
@@ -129,6 +130,7 @@
             <ul class="footer-links">
                 <li><a asp-controller="Forum" asp-action="Index">Forum</a></li>
                 <li><a asp-controller="Quiz" asp-action="Index">Quiz</a></li>
+                <li><a asp-controller="Home" asp-action="FoodHistory">Food history</a></li>
                 <li><a asp-controller="Home" asp-action="About">About this project</a></li>
             </ul>
             <span>Built with ASP.NET Core &amp; EF Core · @DateTime.UtcNow.Year</span>

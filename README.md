@@ -15,7 +15,8 @@ Features:
   their profile and change their password.
 - **Accounts and moderation** with ASP.NET Core Identity, an Admin role, and admin pages for users, posts,
   replies and ratings.
-- **Project history** page tracing the app from its first lab in 2021 to today.
+- **Food history** page: seven thousand years at the Nordic table, from Stone Age shell heaps to New Nordic.
+- **About** page tracing this project from its first college lab in 2021 to today.
 - **Hand-written, responsive design** with dark mode and no CSS framework or jQuery.
 - Entity Framework Core (SQLite), the repository pattern, anti-forgery protection on every form, and xUnit tests.
 

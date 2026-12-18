@@ -37,6 +37,7 @@ namespace UnitTests.Integration
         [InlineData("/Forum")]
         [InlineData("/Quiz")]
         [InlineData("/about")]
+        [InlineData("/history")]
         [InlineData("/Account/LogIn")]
         [InlineData("/Account/Register")]
         public async Task PublicPages_LoadForAnonymousVisitors(string url)
@@ -55,6 +56,19 @@ namespace UnitTests.Integration
             foreach (var country in new[] { "Norway", "Sweden", "Denmark", "Finland", "Iceland" })
             {
                 Assert.Contains(country, html);
+            }
+        }
+
+        [Fact]
+        public async Task HistoryPage_IsInTheNavAndCoversEveryEra()
+        {
+            var home = await browser.GetHtml("/");
+            var history = await browser.GetHtml("/history");
+
+            Assert.Contains("href=\"/history\"", home);
+            foreach (var era in Scandinavian_Food.Models.Nordic.FoodHistory.Eras)
+            {
+                Assert.Contains(System.Net.WebUtility.HtmlEncode(era.Title), history);
             }
         }
 

@@ -28,6 +28,14 @@ namespace Scandinavian_Food.Controllers
             return View(model);
         }
 
+        /// <summary>A short history of Scandinavian and Nordic food.</summary>
+        [HttpGet("history")]
+        public IActionResult FoodHistory()
+        {
+            ViewBag.Current = "History";
+            return View(Models.Nordic.FoodHistory.Eras);
+        }
+
         /// <summary>How this project grew from a 2021 class lab into the current app.</summary>
         [HttpGet("about")]
         public IActionResult About()

@@ -1,0 +1,58 @@
+@model IReadOnlyList<FoodEra>
+@{
+    ViewData["Title"] = "A history of Scandinavian food";
+}
+<div class="container container-narrow page">
+    <header class="page-header">
+        <span class="eyebrow">History</span>
+        <h1>Seven thousand years at the Nordic table</h1>
+        <p>
+            From Stone Age shell heaps to New Nordic tasting menus, Scandinavian food has been shaped by long
+            winters, cold seas and the need to make food last. Here's how it got from there to here.
+        </p>
+    </header>
+
+    <ol class="timeline food-timeline">
+        @foreach (var era in Model)
+        {
+            <li class="milestone">
+                <span class="milestone-dot" aria-hidden="true"></span>
+                <article class="card">
+                    <div class="milestone-meta">
+                        <span class="era-period">@era.Period</span>
+                        <span class="era-flags">
+                            @foreach (var code in era.Countries)
+                            {
+                                var country = NordicCountries.Get(code);
+                                @Ui.Flag(code, country?.Name)
+                            }
+                        </span>
+                    </div>
+                    <h2>@era.Title</h2>
+                    <p>@era.Summary</p>
+                    <div class="on-the-table">
+                        <h3>On the table</h3>
+                        <ul class="food-chips">
+                            @foreach (var food in era.OnTheTable)
+                            {
+                                <li>@food</li>
+                            }
+                        </ul>
+                    </div>
+                    <aside class="did-you-know">
+                        <strong>Did you know?</strong> @era.DidYouKnow
+                    </aside>
+                </article>
+            </li>
+        }
+    </ol>
+
+    <div class="card card-flat" style="text-align:center">
+        <h2>Put it to the test</h2>
+        <p class="muted">See how much of this you remember, or share your own family recipes.</p>
+        <div class="cluster" style="justify-content:center">
+            <a class="btn btn-primary" asp-controller="Quiz" asp-action="Index">Take the quiz</a>
+            <a class="btn" asp-controller="Forum" asp-action="Index">Visit the forum</a>
+        </div>
+    </div>
+</div>

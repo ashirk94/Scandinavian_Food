@@ -39,6 +39,27 @@ namespace UnitTests
         }
 
         [Fact]
+        public void FoodHistory_EveryEraHasFoodsCountriesAndAFact()
+        {
+            Assert.NotEmpty(FoodHistory.Eras);
+            Assert.All(FoodHistory.Eras, era =>
+            {
+                Assert.True(era.OnTheTable.Count >= 3, $"{era.Title} needs at least three foods");
+                Assert.NotEmpty(era.Countries);
+                Assert.All(era.Countries, code => Assert.NotNull(NordicCountries.Get(code)));
+                Assert.False(string.IsNullOrWhiteSpace(era.DidYouKnow));
+            });
+        }
+
+        [Fact]
+        public void FoodHistory_IncludesEveryNordicCountry()
+        {
+            var covered = FoodHistory.Eras.SelectMany(e => e.Countries).Distinct().OrderBy(c => c);
+
+            Assert.Equal(NordicCountries.All.Select(c => c.Code).OrderBy(c => c), covered);
+        }
+
+        [Fact]
         public void History_ListsAllSevenLabs()
         {
             var labels = ProjectHistory.Eras.SelectMany(e => e.Milestones).Select(m => m.Label).ToList();
