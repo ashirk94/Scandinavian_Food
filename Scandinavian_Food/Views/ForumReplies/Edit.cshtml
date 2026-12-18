@@ -1,44 +1,27 @@
-﻿@model Scandinavian_Food.Models.DomainModels.ForumReply
-
+@model AdminRow<ForumReply>
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Edit reply · Admin";
 }
-
-<h1>Edit</h1>
-
-<h4>ForumReply</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="ReplyId" />
-            <div class="form-group">
-                <label asp-for="ForumPostId" class="control-label"></label>
-                <select asp-for="ForumPostId" class="form-control" asp-items="ViewBag.ForumPostId"></select>
-                <span asp-validation-for="ForumPostId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="ReplyText" class="control-label"></label>
-                <input asp-for="ReplyText" class="form-control" />
-                <span asp-validation-for="ReplyText" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="ReplyDate" class="control-label"></label>
-                <input asp-for="ReplyDate" class="form-control" />
-                <span asp-validation-for="ReplyDate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+<div class="container page">
+    <partial name="_AdminTabs" />
+    <div class="container-narrow" style="padding:0">
+        <h2>Edit reply</h2>
+        <div class="card">
+            <dl class="detail-list">
+                <dt>On post</dt><dd>@(Model.PostText ?? "(deleted post)")</dd>
+                <dt>Author</dt><dd>@Ui.DisplayName(Model.Item.Replier?.UserName)</dd>
+            </dl>
+            <form class="form" asp-action="Edit" asp-route-id="@Model.Item.ReplyId" method="post">
+                <div asp-validation-summary="All"></div>
+                <div class="field">
+                    <label for="replyText">Reply text</label>
+                    <textarea class="textarea" id="replyText" name="replyText" maxlength="100">@Model.Item.ReplyText</textarea>
+                </div>
+                <div class="cluster">
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                    <a class="btn btn-ghost" asp-action="Index">Cancel</a>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}

@@ -10,7 +10,7 @@ namespace UnitTests
     public class PostTests
     {
         [Fact]
-        public async Task Index_ReturnsAllPostsOldestFirst()
+        public async Task Index_ReturnsAllPostsNewestFirst()
         {
             var fakePostRepo = new FakePostRepo();
             var controller = new ForumController(null, fakePostRepo);
@@ -24,9 +24,20 @@ namespace UnitTests
             var model = Assert.IsType<ForumVM>(viewResult.Model);
 
             Assert.Equal(2, model.Posts.Count);
-            Assert.Equal("hello", model.Posts[0].Text);
-            Assert.Equal("world", model.Posts[1].Text);
+            Assert.Equal("world", model.Posts[0].Text);
+            Assert.Equal("hello", model.Posts[1].Text);
             Assert.Equal("", model.PostText);
+        }
+
+        [Fact]
+        public void AverageRating_IsNullWithoutRatings_AndAveragesOtherwise()
+        {
+            var post = new ForumPost { Text = "lefse" };
+            Assert.Null(post.AverageRating);
+
+            post.ForumRatings.Add(new ForumRating { Rating = 9 });
+            post.ForumRatings.Add(new ForumRating { Rating = 6 });
+            Assert.Equal(7.5, post.AverageRating);
         }
 
         [Fact]

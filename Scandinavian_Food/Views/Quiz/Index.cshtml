@@ -1,53 +1,97 @@
-﻿@model QuizVM
-
+@model QuizVM
 @{
     ViewData["Title"] = "Quiz";
-    ViewData["Active"] = "Quiz";
-    var username = "Anonymous";
-    if (User.Identity.Name != null)
+    var result = Model.Result;
+}
+<div class="container container-narrow page">
+    <header class="page-header">
+        <span class="eyebrow">Test yourself</span>
+        <h1>How well do you know Scandinavian food?</h1>
+        <p>@Model.Questions.Count questions. You'll see an explanation for each answer when you're done.</p>
+    </header>
+
+    @if (result != null)
     {
-        username = User.Identity.Name;
+        var ringColor = result.Percent >= 75 ? "var(--moss)" : result.Percent >= 50 ? "var(--amber)" : "var(--lingon)";
+        var headline = result.Score == result.Total ? "Perfect score. Skål!"
+            : result.Percent >= 75 ? "Impressive, you know your smørrebrød."
+            : result.Percent >= 50 ? "Not bad! A few surprises in there."
+            : "Plenty of new things to try.";
+        <section class="card score rise" aria-live="polite">
+            <div class="score-ring" style="--p: @result.Percent; --ring: @ringColor">
+                <div><strong>@result.Score/@result.Total</strong><span>@result.Percent%</span></div>
+            </div>
+            <div>
+                <h2>@headline</h2>
+                <p>Here's how each answer went. Want another go?</p>
+                <div class="cluster">
+                    <a class="btn btn-primary" asp-action="Index">@Ui.Icon("refresh") Try again</a>
+                    <a class="btn" asp-controller="Forum" asp-action="Index">Discuss in the forum</a>
+                </div>
+            </div>
+        </section>
+
+        <div class="stack" style="--stack: 1rem; margin-top: 1.5rem">
+            @foreach (var (r, index) in result.Results.Select((r, i) => (r, i + 1)))
+            {
+                <article class="card result @(r.IsCorrect ? "is-correct" : "is-wrong")">
+                    <div class="result-head">
+                        <span class="result-icon">@Ui.Icon(r.IsCorrect ? "check" : "x")</span>
+                        <div>
+                            <span class="question-number">Question @index · @(r.IsCorrect ? "Correct" : "Incorrect")</span>
+                            <h3>@r.Question.Prompt</h3>
+                        </div>
+                    </div>
+                    @if (r.IsCorrect)
+                    {
+                        <p class="answer-line"><span class="tag">Your answer:</span> @r.SelectedOption?.Text</p>
+                    }
+                    else
+                    {
+                        <p class="answer-line yours"><span class="tag">Your answer:</span> @(r.SelectedOption?.Text ?? "No answer")</p>
+                        <p class="answer-line correct"><span class="tag">Correct answer:</span> @r.Question.CorrectOption.Text</p>
+                    }
+                    <p class="explanation">@r.Question.Explanation</p>
+                </article>
+            }
+        </div>
     }
+    else
+    {
+        <form asp-action="Index" method="post" data-quiz data-total="@Model.Questions.Count">
+            <div class="quiz-progress" aria-hidden="true">
+                <span data-progress-label>0 of @Model.Questions.Count answered</span>
+                <div class="progress-track"><div class="progress-bar" data-progress-bar></div></div>
+            </div>
 
-}
-<div class="container text-center">
-    <h4>What is the most popular fish to eat in Scandinavia?</h4>
+            <div asp-validation-summary="ModelOnly" style="margin-bottom: 1rem"></div>
 
-<form asp-action="Index" method="post">
-    <input type="radio" asp-for="Question1" value="A" /> A: Cod <br />
-    <input type="radio" asp-for="Question1" value="B" /> B: Tilapia <br />
-    <input type="radio" asp-for="Question1" value="C" /> C: Salmon <br />
-    <input type="radio" asp-for="Question1" value="D" /> D: Herring <br />
-    <span asp-validation-for="Question1" class="text-danger"></span>  
+            <div class="stack" style="--stack: 1rem">
+                @foreach (var (q, index) in Model.Questions.Select((q, i) => (q, i + 1)))
+                {
+                    Model.Answers.TryGetValue(q.Id, out var selected);
+                    <fieldset class="card question">
+                        <legend>
+                            <span class="question-number">Question @index of @Model.Questions.Count</span>
+                            <span class="question-prompt">@q.Prompt</span>
+                        </legend>
+                        <div class="options">
+                            @foreach (var option in q.Options)
+                            {
+                                var id = $"q{q.Id}-{option.Key}";
+                                <div class="option">
+                                    <input type="radio" id="@id" name="Answers[@q.Id]" value="@option.Key" checked="@(selected == option.Key)" required />
+                                    <label for="@id"><span class="option-key">@option.Key</span> @option.Text</label>
+                                </div>
+                            }
+                        </div>
+                    </fieldset>
+                }
+            </div>
 
-    <br />
-    <h4 class="mt-4">Are meatballs served larger in Sweden or Norway?</h4>
-
-
-    <input type="radio" asp-for="Question2" value="A" /> A: Sweden <br />
-    <input type="radio" asp-for="Question2" value="B" /> B: Norway <br />
-    <span asp-validation-for="Question2" class="text-danger"></span>  
-    <br />
-    <h4 class="mt-4">Lutfisk is: ____________</h4>
-
-
-    <input type="radio" asp-for="Question3" value="A" /> A: Cod preserved in lye <br />
-    <input type="radio" asp-for="Question3" value="B" /> B: Fermented shark <br />
-    <input type="radio" asp-for="Question3" value="C" /> C: Fermented herring <br />
-    <span asp-validation-for="Question3" class="text-danger"></span>  
-    <br />
-    <button type="submit" class="btn btn-lg btn-outline-primary m-3">Submit</button>
-</form>
-<br /><br />
-<h3>User: @username </h3>
-
-@if (Model.Score < 3)
-{
-    <h2 class="text-danger">Score: @Model.Score / 3</h2>
-}
-@if (Model.Score == 3)
-{
-    <h2 class="text-success">Score: @Model.Score / 3</h2>
-    <p class="text-success">Good Job!</p>
-}
+            <div class="quiz-submit">
+                <button type="submit" class="btn btn-primary btn-lg">See my score @Ui.Icon("arrow-right")</button>
+            </div>
+        </form>
+    }
 </div>

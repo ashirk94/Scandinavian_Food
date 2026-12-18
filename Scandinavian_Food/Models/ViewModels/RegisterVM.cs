@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace Scandinavian_Food.Models
 {
@@ -10,12 +10,12 @@ namespace Scandinavian_Food.Models
 
         [Required(ErrorMessage = "Please enter a password.")]
         [DataType(DataType.Password)]
-        [Compare("ConfirmPassword")]
         public string Password { get; set; }
 
         [Required(ErrorMessage = "Please confirm your password.")]
         [DataType(DataType.Password)]
-        [Display(Name = "Confirm Password")]
+        [Compare(nameof(Password), ErrorMessage = "The passwords don't match.")]
+        [Display(Name = "Confirm password")]
         public string ConfirmPassword { get; set; }
     }
 }

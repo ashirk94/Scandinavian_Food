@@ -1,35 +1,31 @@
-﻿@model IEnumerable<Scandinavian_Food.Models.DomainModels.ForumRating>
-
+@model List<AdminRow<ForumRating>>
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Ratings · Admin";
 }
-
-<h1>Index</h1>
-
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Rating)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Rating)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.RatingId">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.RatingId">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.RatingId">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+<div class="container page">
+    <partial name="_AdminTabs" />
+    <div class="section-head"><div><h2>Ratings</h2><p>@Model.Count rating@(Model.Count == 1 ? "" : "s")</p></div></div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>Rating</th><th>On post</th><th>Rated by</th><th class="actions"><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="4" class="muted">No ratings yet.</td></tr>
+                }
+                @foreach (var row in Model)
+                {
+                    <tr>
+                        <td><span class="rating-badge">@Ui.Icon("star") @row.Item.Rating</span></td>
+                        <td class="truncate" title="@row.PostText">@row.PostText</td>
+                        <td>@Ui.DisplayName(row.Item.Rater?.UserName)</td>
+                        <td class="actions">
+                            <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@row.Item.RatingId">@Ui.Icon("edit") Edit</a>
+                            <a class="btn btn-ghost btn-sm" asp-action="Delete" asp-route-id="@row.Item.RatingId">@Ui.Icon("trash") Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

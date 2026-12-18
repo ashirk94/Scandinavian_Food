@@ -1,161 +1,151 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Scandinavian_Food.Models.DomainModels;
 using Scandinavian_Food.Models.Repositories;
 using Scandinavian_Food.Models.ViewModels;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Scandinavian_Food.Controllers
 {
     public class ForumController : Controller
     {
-        private readonly UserManager<AppUser> UserManager;
-        private IPostRepository PostData { get; set; }
+        private readonly UserManager<AppUser> userManager;
+        private readonly IPostRepository posts;
 
-        //initialize with repo and user manager
-        public ForumController(UserManager<AppUser> userMngr, IPostRepository postRep)
+        public ForumController(UserManager<AppUser> userManager, IPostRepository posts)
         {
-            PostData = postRep;
-            UserManager = userMngr;
+            this.userManager = userManager;
+            this.posts = posts;
         }
 
-        //forum
+        private ForumVM BuildForum(string postText = "") => new ForumVM
+        {
+            Posts = posts.ForumPosts.OrderByDescending(p => p.PostDate).ToList(),
+            PostText = postText
+        };
+
         [HttpGet]
         public IActionResult Index()
         {
             ViewBag.Current = "Forum";
-            //query posts by date
-            List<ForumPost> posts = PostData.ForumPosts
-                .OrderBy(p => p.PostDate)
-                .ToList();
-            // pass to vm
-            var forumVM = new ForumVM
-            {
-                Posts = posts,
-                PostText = ""
-            };
-            return View(forumVM);
+            return View(BuildForum());
         }
-        //require login
+
         [Authorize]
         [HttpPost]
         public async Task<IActionResult> Index(ForumVM forumVM)
         {
-            // use vm data
+            if (!ModelState.IsValid)
+            {
+                ViewBag.Current = "Forum";
+                return View(BuildForum(forumVM.PostText));
+            }
+
             var post = new ForumPost
             {
-                Text = forumVM.PostText
+                Text = forumVM.PostText.Trim(),
+                Poster = await userManager.GetUserAsync(User)
             };
-
-            //current user for post
-            post.Poster = await UserManager.GetUserAsync(User);
-
-            //if valid post
-            if (ModelState.IsValid)
-            {
-                if (post.ForumPostId == 0)
-                {
-                    await PostData.Insert(post);
-                }
-                else
-                {
-                    await PostData.Update(post);
-                }
-                await PostData.Save();
-                ModelState.Clear();
-            }
-            return RedirectToAction("Index", "Forum");
+            await posts.Insert(post);
+            await posts.Save();
+            TempData["message"] = "Your post is live.";
+            return RedirectToAction(nameof(Index));
         }
-        // reply page
+
         [Authorize]
+        [HttpGet]
         public async Task<IActionResult> AddReply(int id)
         {
-            var replyVM = new ReplyVM
-            {
-                ForumPostId = id,
-                ReplyText = ""
-            };
-            var post = await PostData.GetById(replyVM.ForumPostId);
+            var post = await posts.GetById(id);
             if (post == null)
             {
                 return NotFound();
             }
-            ViewBag.Post = post.Text;
-
-            return View(replyVM);
+            ViewBag.Current = "Forum";
+            ViewBag.Post = post;
+            return View(new ReplyVM { ForumPostId = id });
         }
+
         [Authorize]
         [HttpPost]
         public async Task<IActionResult> AddReply(ReplyVM replyVM)
         {
-            // reply with data from vm
-            var reply = new ForumReply
-            {
-                ReplyText = replyVM.ReplyText,
-                ForumPostId = replyVM.ForumPostId
-            };
-            reply.Replier = await UserManager.GetUserAsync(User);
-
-            var post = await PostData.GetById(replyVM.ForumPostId);
-
-
-            // store with post if valid
-            if (ModelState.IsValid && post != null)
-            {
-                post.ForumReplies.Add(reply);
-                await PostData.Update(post);
-                ModelState.Clear();
-                return RedirectToAction("Index", "Forum");
-            }
-
-            return View(replyVM);
-        }
-        // rating page
-        [Authorize]
-        public async Task<IActionResult> AddRating(int id)
-        {
-            var ratingVM = new RatingVM
-            {
-                ForumPostId = id,
-                Rating = 5
-            };
-            var post = await PostData.GetById(ratingVM.ForumPostId);
+            var post = await posts.GetById(replyVM.ForumPostId);
             if (post == null)
             {
                 return NotFound();
             }
-            ViewBag.Post = post.Text;
+            if (!ModelState.IsValid)
+            {
+                ViewBag.Current = "Forum";
+                ViewBag.Post = post;
+                return View(replyVM);
+            }
 
-            return View(ratingVM);
+            post.ForumReplies.Add(new ForumReply
+            {
+                ReplyText = replyVM.ReplyText.Trim(),
+                ForumPostId = post.ForumPostId,
+                Replier = await userManager.GetUserAsync(User)
+            });
+            await posts.Update(post);
+            TempData["message"] = "Reply added.";
+            return RedirectToAction(nameof(Index), null, $"post-{post.ForumPostId}");
         }
+
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> AddRating(int id)
+        {
+            var post = await posts.GetById(id);
+            if (post == null)
+            {
+                return NotFound();
+            }
+            var user = await userManager.GetUserAsync(User);
+            var existing = post.ForumRatings.FirstOrDefault(r => r.Rater != null && r.Rater.Id == user?.Id);
+
+            ViewBag.Current = "Forum";
+            ViewBag.Post = post;
+            return View(new RatingVM { ForumPostId = id, Rating = existing?.Rating ?? 0 });
+        }
+
+        /// <summary>Each user has one rating per post; rating again updates it.</summary>
         [Authorize]
         [HttpPost]
         public async Task<IActionResult> AddRating(RatingVM ratingVM)
         {
-            // rating with data from vm
-            var rating = new ForumRating
+            var post = await posts.GetById(ratingVM.ForumPostId);
+            if (post == null)
             {
-                ForumPostId = ratingVM.ForumPostId,
-                Rating = ratingVM.Rating
-            };
-            rating.Rater = await UserManager.GetUserAsync(User);
-
-            var post = await PostData.GetById(ratingVM.ForumPostId);
-
-
-            // store with post if valid
-            if (ModelState.IsValid && post != null)
+                return NotFound();
+            }
+            if (!ModelState.IsValid)
             {
-                post.ForumRatings.Add(rating);
-                await PostData.Update(post);
-                ModelState.Clear();
-                return RedirectToAction("Index", "Forum");
+                ViewBag.Current = "Forum";
+                ViewBag.Post = post;
+                return View(ratingVM);
             }
 
-            return View(ratingVM);
+            var user = await userManager.GetUserAsync(User);
+            var existing = post.ForumRatings.FirstOrDefault(r => r.Rater != null && r.Rater.Id == user?.Id);
+            if (existing != null)
+            {
+                existing.Rating = ratingVM.Rating;
+                TempData["message"] = "Rating updated.";
+            }
+            else
+            {
+                post.ForumRatings.Add(new ForumRating
+                {
+                    ForumPostId = post.ForumPostId,
+                    Rating = ratingVM.Rating,
+                    Rater = user
+                });
+                TempData["message"] = "Thanks for rating!";
+            }
+            await posts.Update(post);
+            return RedirectToAction(nameof(Index), null, $"post-{post.ForumPostId}");
         }
     }
 }

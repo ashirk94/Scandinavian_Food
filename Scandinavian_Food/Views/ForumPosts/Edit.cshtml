@@ -1,39 +1,28 @@
-﻿@model Scandinavian_Food.Models.DomainModels.ForumPost
-
+@model ForumPost
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Edit post · Admin";
 }
-
-<h1>Edit</h1>
-
-<h4>ForumPost</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="Text" class="control-label"></label>
-                <input asp-for="Text" class="form-control" />
-                <span asp-validation-for="Text" class="text-danger"></span>
-            </div>
-            <input type="hidden" asp-for="ForumPostId" />
-            <div class="form-group">
-                <label asp-for="PostDate" class="control-label"></label>
-                <input asp-for="PostDate" class="form-control" />
-                <span asp-validation-for="PostDate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+<div class="container page">
+    <partial name="_AdminTabs" />
+    <div class="container-narrow" style="padding:0">
+        <h2>Edit post</h2>
+        <div class="card">
+            <dl class="detail-list">
+                <dt>Author</dt><dd>@Ui.DisplayName(Model.Poster?.UserName)</dd>
+                <dt>Posted</dt><dd><time datetime="@Ui.IsoUtc(Model.PostDate)">@Ui.ShortDate(Model.PostDate)</time></dd>
+            </dl>
+            <form class="form" asp-action="Edit" asp-route-id="@Model.ForumPostId" method="post">
+                <div asp-validation-summary="ModelOnly"></div>
+                <div class="field">
+                    <label asp-for="Text">Post text</label>
+                    <textarea class="textarea" asp-for="Text" maxlength="100"></textarea>
+                    <span asp-validation-for="Text"></span>
+                </div>
+                <div class="cluster">
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                    <a class="btn btn-ghost" asp-action="Index">Cancel</a>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}

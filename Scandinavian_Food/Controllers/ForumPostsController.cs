@@ -1,153 +1,106 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Scandinavian_Food.Models;
 using Scandinavian_Food.Models.DomainModels;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Scandinavian_Food.Controllers
 {
+    /// <summary>Admin moderation for forum posts.</summary>
     [Authorize(Roles = "Admin")]
     public class ForumPostsController : Controller
     {
-        private readonly SiteDbContext _context;
+        private readonly SiteDbContext context;
+        private readonly UserManager<AppUser> userManager;
 
-        public ForumPostsController(SiteDbContext context)
+        public ForumPostsController(SiteDbContext context, UserManager<AppUser> userManager)
         {
-            _context = context;
+            this.context = context;
+            this.userManager = userManager;
         }
 
-        // GET: ForumPosts
+        public override void OnActionExecuting(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext ctx)
+        {
+            ViewBag.Current = "Admin";
+            ViewBag.AdminTab = "Posts";
+        }
+
         public async Task<IActionResult> Index()
         {
-            ViewBag.Current = "ForumPosts";
-            return View(await _context.ForumPosts.ToListAsync());
+            var posts = await context.ForumPosts
+                .Include(p => p.Poster)
+                .Include(p => p.ForumReplies)
+                .Include(p => p.ForumRatings)
+                .OrderByDescending(p => p.PostDate)
+                .ToListAsync();
+            return View(posts);
         }
 
-        // GET: ForumPosts/Details/5
-        public async Task<IActionResult> Details(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
+        public IActionResult Create() => View(new ForumPost());
 
-            var forumPost = await _context.ForumPosts
-                .FirstOrDefaultAsync(m => m.ForumPostId == id);
-            if (forumPost == null)
-            {
-                return NotFound();
-            }
-
-            return View(forumPost);
-        }
-
-        // GET: ForumPosts/Create
-        public IActionResult Create()
-        {
-            return View();
-        }
-
-        // POST: ForumPosts/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to, for 
-        // more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Text,ForumPostId,PostDate")] ForumPost forumPost)
+        public async Task<IActionResult> Create([Bind("Text")] ForumPost forumPost)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                _context.Add(forumPost);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                return View(forumPost);
             }
-            return View(forumPost);
-        }
-
-        // GET: ForumPosts/Edit/5
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var forumPost = await _context.ForumPosts.FindAsync(id);
-            if (forumPost == null)
-            {
-                return NotFound();
-            }
-            return View(forumPost);
-        }
-
-        // POST: ForumPosts/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to, for 
-        // more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Text,ForumPostId,PostDate")] ForumPost forumPost)
-        {
-            if (id != forumPost.ForumPostId)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(forumPost);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!ForumPostExists(forumPost.ForumPostId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            return View(forumPost);
-        }
-
-        // GET: ForumPosts/Delete/5
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var forumPost = await _context.ForumPosts
-                .FirstOrDefaultAsync(m => m.ForumPostId == id);
-            if (forumPost == null)
-            {
-                return NotFound();
-            }
-
-            return View(forumPost);
-        }
-
-        // POST: ForumPosts/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            var forumPost = await _context.ForumPosts.FindAsync(id);
-            _context.ForumPosts.Remove(forumPost);
-            await _context.SaveChangesAsync();
+            forumPost.Poster = await userManager.GetUserAsync(User);
+            forumPost.PostDate = DateTime.UtcNow;
+            context.Add(forumPost);
+            await context.SaveChangesAsync();
+            TempData["message"] = "Post created.";
             return RedirectToAction(nameof(Index));
         }
 
-        private bool ForumPostExists(int id)
+        public async Task<IActionResult> Edit(int id)
         {
-            return _context.ForumPosts.Any(e => e.ForumPostId == id);
+            var post = await context.ForumPosts.Include(p => p.Poster).FirstOrDefaultAsync(p => p.ForumPostId == id);
+            return post == null ? NotFound() : View(post);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(int id, [Bind("Text")] ForumPost input)
+        {
+            var post = await context.ForumPosts.Include(p => p.Poster).FirstOrDefaultAsync(p => p.ForumPostId == id);
+            if (post == null)
+            {
+                return NotFound();
+            }
+            if (!ModelState.IsValid)
+            {
+                post.Text = input.Text;
+                return View(post);
+            }
+            // Only the text changes; the author and date are kept.
+            post.Text = input.Text.Trim();
+            await context.SaveChangesAsync();
+            TempData["message"] = "Post updated.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        public async Task<IActionResult> Delete(int id)
+        {
+            var post = await context.ForumPosts
+                .Include(p => p.Poster)
+                .Include(p => p.ForumReplies)
+                .Include(p => p.ForumRatings)
+                .FirstOrDefaultAsync(p => p.ForumPostId == id);
+            return post == null ? NotFound() : View(post);
+        }
+
+        [HttpPost, ActionName("Delete")]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var post = await context.ForumPosts.FindAsync(id);
+            if (post != null)
+            {
+                context.ForumPosts.Remove(post); // replies and ratings are deleted with it
+                await context.SaveChangesAsync();
+                TempData["message"] = "Post deleted.";
+            }
+            return RedirectToAction(nameof(Index));
         }
     }
 }

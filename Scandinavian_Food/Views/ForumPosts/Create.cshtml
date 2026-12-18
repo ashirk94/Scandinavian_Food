@@ -1,38 +1,25 @@
-﻿@model Scandinavian_Food.Models.DomainModels.ForumPost
-
+@model ForumPost
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "New post · Admin";
 }
-
-<h1>Create</h1>
-
-<h4>ForumPost</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="Text" class="control-label"></label>
-                <input asp-for="Text" class="form-control" />
-                <span asp-validation-for="Text" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="PostDate" class="control-label"></label>
-                <input asp-for="PostDate" class="form-control" />
-                <span asp-validation-for="PostDate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+<div class="container page">
+    <partial name="_AdminTabs" />
+    <div class="container-narrow" style="padding:0">
+        <h2>New post</h2>
+        <div class="card">
+            <form class="form" asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly"></div>
+                <div class="field">
+                    <label asp-for="Text">Post text</label>
+                    <textarea class="textarea" asp-for="Text" maxlength="100"></textarea>
+                    <span class="field-hint">Posted under your account.</span>
+                    <span asp-validation-for="Text"></span>
+                </div>
+                <div class="cluster">
+                    <button type="submit" class="btn btn-primary">Publish</button>
+                    <a class="btn btn-ghost" asp-action="Index">Cancel</a>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}

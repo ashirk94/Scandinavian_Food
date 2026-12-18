@@ -62,7 +62,7 @@ namespace UnitTests
             }
 
             var posts = await context.ForumPosts.Include(p => p.ForumReplies).Include(p => p.Poster).ToListAsync();
-            Assert.Equal(3, posts.Count);
+            Assert.Equal(4, posts.Count);
             Assert.All(posts, p => Assert.NotNull(p.Poster));
             Assert.Contains(posts, p => p.ForumReplies.Count > 0);
         }
@@ -76,7 +76,7 @@ namespace UnitTests
             await RunSeedAsync(provider, Config(), demo);
 
             using var scope = provider.CreateScope();
-            Assert.Equal(3, await scope.ServiceProvider.GetRequiredService<SiteDbContext>().ForumPosts.CountAsync());
+            Assert.Equal(4, await scope.ServiceProvider.GetRequiredService<SiteDbContext>().ForumPosts.CountAsync());
         }
 
         [Fact]

@@ -1,54 +1,17 @@
-﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Scandinavian_Food.Models.Quiz;
 
-namespace Scandinavian_Food.Models
+namespace Scandinavian_Food.Models.ViewModels
 {
     public class QuizVM
     {
-        public string Answer1 { get; } = "D";
+        [BindNever]
+        public IReadOnlyList<QuizQuestion> Questions { get; set; } = QuizBank.Questions;
 
-        public string Answer2 { get; } = "B";
+        /// <summary>Selected option key per question id, posted as Answers[questionId].</summary>
+        public Dictionary<int, string> Answers { get; set; } = new();
 
-        public string Answer3 { get; } = "A";
-
-        [Compare("Answer1", ErrorMessage = "Incorrect")]
-        public string Question1 { get; set; } = "";
-        [Compare("Answer2", ErrorMessage = "Incorrect")]
-        public string Question2 { get; set; } = "";
-        [Compare("Answer3", ErrorMessage = "Incorrect")]
-        public string Question3 { get; set; } = "";
-
-        public int Score { get; set; } = 0;
-
-        public int NumWrong { get; set; } = 0;
-
-        public int NumCorrect()
-        {
-            //check all answers
-            if (Question1 == Answer1)
-            {
-                Score++;
-            }
-            else
-            {
-                NumWrong++;
-            }
-            if (Question2 == Answer2)
-            {
-                Score++;
-            }
-            else
-            {
-                NumWrong++;
-            }
-            if (Question3 == Answer3)
-            {
-                Score++;
-            }
-            else
-            {
-                NumWrong++;
-            }
-            return Score;
-        }
+        [BindNever]
+        public QuizResult Result { get; set; }
     }
 }

@@ -4,8 +4,15 @@ An ASP.NET Core MVC site about Scandinavian food, with a forum (posts, replies, 
 registration/login with an admin role. Originally built while learning ASP.NET Core in CS 295 and CS 296 at
 Lane Community College, and since modernized to .NET 10 with a local SQLite database.
 
-Features: ASP.NET Core Identity with an Admin role, Entity Framework Core (SQLite), the repository pattern, and
-xUnit tests.
+Features:
+
+- **Forum** with replies and 1–10 ratings (one rating per member per post).
+- **Quiz** with eight fact-checked questions and an explanation for every answer.
+- **Accounts and moderation** with ASP.NET Core Identity, an Admin role, and admin pages for users, posts,
+  replies and ratings.
+- **Project history** page tracing the app from its first lab in 2021 to today.
+- **Hand-written, responsive design** with dark mode and no CSS framework or jQuery.
+- Entity Framework Core (SQLite), the repository pattern, anti-forgery protection on every form, and xUnit tests.
 
 ## Requirements
 
@@ -25,9 +32,10 @@ fills it with sample users, posts, replies and ratings, and shows a banner with 
 | User        | Password  | Role    |
 |-------------|-----------|---------|
 | `demoadmin` | `demo123` | Admin   |
-| `LeifE`     | `demo123` | User    |
-| `SolaireA`  | `demo123` | User    |
-| `LautrecC`  | `demo123` | User    |
+| `Ingrid`    | `demo123` | Member  |
+| `Lars`      | `demo123` | Member  |
+| `Astrid`    | `demo123` | Member  |
+| `Sven`      | `demo123` | Member  |
 
 The demo database is deleted and re-seeded every time the app starts. These demo passwords are public on purpose:
 the accounts only exist in the demo database and are never created in the real one.

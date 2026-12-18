@@ -1,15 +1,111 @@
-﻿@{
-    //Homepage
-    ViewData["Title"] = "Home";
+@model HomeVM
+@{
+    ViewData["Title"] = null;
 }
+<section class="hero">
+    <div class="container hero-grid">
+        <div>
+            <span class="eyebrow rise">Velkommen til bords · Welcome to the table</span>
+            <h1 class="rise rise-2">Lefse, gravlax &amp; <em>everything</em> in between.</h1>
+            <p class="hero-lead rise rise-3">
+                A home for Norwegian and Swedish cooking. Swap recipes and stories in the forum, rate other
+                people's posts, and find out how much you really know about Scandinavian food.
+            </p>
+            <div class="cluster rise rise-3">
+                <a class="btn btn-primary btn-lg" asp-controller="Forum" asp-action="Index">Browse the forum @Ui.Icon("arrow-right")</a>
+                <a class="btn btn-lg" asp-controller="Quiz" asp-action="Index">Take the quiz</a>
+            </div>
+            <div class="hero-stats rise rise-3">
+                <div><strong>@Model.PostCount</strong><span>forum posts</span></div>
+                <div><strong>@Model.QuestionCount</strong><span>quiz questions</span></div>
+                <div><strong>1–10</strong><span>post ratings</span></div>
+            </div>
+        </div>
+        <figure class="hero-media rise rise-2">
+            <img src="~/images/lefse.jpeg" alt="A stack of rolled Norwegian lefse flatbreads" width="1458" height="799" />
+            <figcaption>
+                <span class="avatar" style="--avatar: var(--lingon)">L</span>
+                <span><strong>Lefse</strong>Norway's soft potato flatbread</span>
+            </figcaption>
+        </figure>
+    </div>
+</section>
 
-<div class="text-center p-2">
-    <h1>Scandinavian Food</h1>
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">What's here</span>
+                <h2>Everything you can do</h2>
+            </div>
+        </div>
+        <div class="feature-grid">
+            <div class="card feature">
+                <span class="feature-icon">@Ui.Icon("chat")</span>
+                <h3>Forum</h3>
+                <p>Start a discussion, reply to others, and rate posts from 1 to 10. Each member gets one rating per post.</p>
+            </div>
+            <div class="card feature">
+                <span class="feature-icon lingon">@Ui.Icon("quiz")</span>
+                <h3>Food quiz</h3>
+                <p>@Model.QuestionCount questions on lutefisk, brunost, smørrebrød and more, with an explanation for every answer.</p>
+            </div>
+            <div class="card feature">
+                <span class="feature-icon moss">@Ui.Icon("shield")</span>
+                <h3>Accounts &amp; moderation</h3>
+                <p>Sign-up and log-in with ASP.NET Core Identity, plus an Admin role that can manage users, posts, replies and ratings.</p>
+            </div>
+        </div>
+    </div>
+</section>
 
-    <p>
-        This site features a dynamic forum and a quiz about Scandinavian food.
-    </p>
-</div>
-<div class="homepic text-center mb-0">
-    <img id="lefse" class="img-fluid rounded-5 mb-0" src="~/images/lefse.jpeg" alt="Stack of Lefse" />
-</div>
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">From the forum</span>
+                <h2>Latest discussions</h2>
+            </div>
+            <a class="btn btn-ghost" asp-controller="Forum" asp-action="Index">See all posts @Ui.Icon("arrow-right")</a>
+        </div>
+        @if (Model.LatestPosts.Count == 0)
+        {
+            <div class="card empty-state">
+                @Ui.Icon("chat")
+                <p>No posts yet. Be the first to start a conversation.</p>
+                <a class="btn btn-primary" asp-controller="Forum" asp-action="Index">Go to the forum</a>
+            </div>
+        }
+        else
+        {
+            <div class="feature-grid">
+                @foreach (var post in Model.LatestPosts)
+                {
+                    <partial name="_PostCard" model="post" view-data='new ViewDataDictionary(ViewData) { ["Compact"] = true }' />
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Under the hood</span>
+                <h2>How it's built</h2>
+                <p>Started in 2021 as a college project and modernized in 2026. <a asp-controller="Home" asp-action="History">Read the project history</a>.</p>
+            </div>
+        </div>
+        <ul class="tech-list">
+            <li>.NET 10</li>
+            <li>ASP.NET Core MVC</li>
+            <li>Entity Framework Core</li>
+            <li>SQLite</li>
+            <li>ASP.NET Core Identity</li>
+            <li>Repository pattern</li>
+            <li>xUnit tests</li>
+            <li>Hand-written CSS, no framework</li>
+        </ul>
+    </div>
+</section>

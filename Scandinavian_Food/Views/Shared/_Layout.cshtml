@@ -1,120 +1,119 @@
-﻿<!DOCTYPE html>
+@inject SignInManager<AppUser> SignInManager
+@inject DemoOptions Demo
+@{
+    var current = ViewBag.Current as string;
+    string Aria(string name) => current == name ? "page" : null;
+    var signedIn = SignInManager.IsSignedIn(User);
+    var isAdmin = signedIn && User.IsInRole(SeedData.AdminRole);
+    var title = ViewData["Title"] as string;
+    var userName = User.Identity?.Name;
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    @inject Scandinavian_Food.Models.DataLayer.DemoOptions Demo
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(string.IsNullOrEmpty(title) ? "Scandinavian Food" : $"{title} · Scandinavian Food")</title>
+    <meta name="description" content="A community forum and quiz about Scandinavian food, built with ASP.NET Core MVC, Entity Framework Core and ASP.NET Core Identity." />
     <meta property="og:title" content="Scandinavian Food" />
-    <meta property="og:image" content="https://scandinavianfood.azurewebsites.net/images/lefse.jpeg" />
-    <meta property="og:description" content="A class project site for CS296N with a forum, quiz, and user registration.
-This is the first site I have made with ASP.NET Core and have been steadily adding features and styling as I learn." />
-    <meta name="publish_date" property="og:publish_date" content="2022-02-26" />
-    <title>@ViewData["Title"] - Scandinavian_Food</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" />
-    <link rel="shortcut icon" href="~/images/favicon.png" />
+    <meta property="og:description" content="A community forum and quiz about Scandinavian food." />
+    <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e131b" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="~/images/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-light border-bottom box-shadow mb-3">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="flag-rule" aria-hidden="true"></div>
+
+    @if (Demo.Enabled)
+    {
+        <div class="demo-strip" role="note">
             <div class="container">
-                <button class="navbar-toggler navbar-toggler-right m-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navwrapper" aria-controls="navwrapper"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navwrapper">
-                    <ul class="navbar-nav me-auto">
-                        <li class="nav-item">
-                            <a class="btn nav-link m-auto @(ViewBag.Current == "Home" ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="btn nav-link m-auto @(ViewBag.Current == "Forum" ? "active" : "")" asp-area="" asp-controller="Forum" asp-action="Index">Forum</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="btn nav-link m-auto @(ViewBag.Current == "Quiz" ? "active" : "")" asp-area="" asp-controller="Quiz" asp-action="Index">Quiz</a>
-                        </li>
-                    </ul>
+                <span class="demo-pill">Demo</span>
+                <span>Sample data resets when the app restarts. Log in as <code>@SeedData.DemoAdminUserName</code> (admin) or <code>@SeedData.DemoUserNames[0]</code>, password <code>@SeedData.DemoPassword</code>.</span>
+            </div>
+        </div>
+    }
 
-                    <ul class="navbar-nav ms-auto">
-                        <!-- Login buttons and links -->
-                        @using Microsoft.AspNetCore.Identity
-                        @inject SignInManager<AppUser> signInManager
+    <header class="site-header">
+        <nav class="container nav" aria-label="Main">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                @Ui.BrandMark()
+                <span>Scandinavian Food</span>
+            </a>
 
-                        @if (User.IsInRole("Admin"))
-                        {
-                            <li class="nav-item">
-                                <a class="btn nav-link m-auto @(ViewBag.Current == "Admin" ? "active" : "")" asp-area="" asp-action="Index" asp-controller="Admin">Manage Users</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="btn nav-link m-auto @(ViewBag.Current == "ForumPosts" ? "active" : "")" asp-area="" asp-action="Index" asp-controller="ForumPosts">Manage Posts</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="btn nav-link m-auto @(ViewBag.Current == "ForumReplies" ? "active" : "")" asp-area="" asp-action="Index" asp-controller="ForumReplies">Manage Replies</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="btn nav-link m-auto @(ViewBag.Current == "ForumRatings" ? "active" : "")" asp-area="" asp-action="Index" asp-controller="ForumRatings">Manage Ratings</a>
-                            </li>
-                        }
-                        @if (signInManager.IsSignedIn(User))
-                        {
-                            // signed-in
-                            <li class="nav-item">
-                                <form method="post" asp-action="LogOut" asp-controller="Account"
-                                  asp-area="">
-                                    <button type="submit"
-                                        class="btn btn-link nav-link m-auto">
-                                        Log Out
-                                    </button>
-                                </form>
-                            </li>
-                        }
-                        else
-                        {
-                        // new/anon user
-                            <li class="nav-item">
-                                <a asp-action="Register" asp-controller="Account"
-                               asp-area="" class="btn nav-link m-auto @(ViewBag.Current == "Register" ? "active" : "")">
-                                    Register
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a asp-action="Login" asp-controller="Account"
-                               asp-area="" class="btn nav-link m-auto @(ViewBag.Current == "Login" ? "active" : "")">Log In</a>
-                            </li>
-                        }
-                        <li class="nav-item">
-                            <div class="btn nav-link m-auto active" id="noclick">@User.Identity?.Name</div>
+            <button class="nav-toggle" type="button" data-nav-toggle aria-controls="nav-menu" aria-expanded="false">
+                @Ui.Icon("menu")
+                <span class="visually-hidden">Menu</span>
+            </button>
+
+            <div class="nav-menu" id="nav-menu">
+                <ul class="nav-links">
+                    <li><a class="nav-link" aria-current="@Aria("Home")" asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li><a class="nav-link" aria-current="@Aria("Forum")" asp-controller="Forum" asp-action="Index">Forum</a></li>
+                    <li><a class="nav-link" aria-current="@Aria("Quiz")" asp-controller="Quiz" asp-action="Index">Quiz</a></li>
+                    <li><a class="nav-link" aria-current="@Aria("History")" asp-controller="Home" asp-action="History">History</a></li>
+                    @if (isAdmin)
+                    {
+                        <li><a class="nav-link" aria-current="@Aria("Admin")" asp-controller="Admin" asp-action="Index">Admin</a></li>
+                    }
+                </ul>
+
+                <ul class="nav-account">
+                    @if (signedIn)
+                    {
+                        <li>
+                            <span class="user-chip">
+                                <span class="avatar avatar-xs" style="--avatar: @Ui.AvatarColor(userName)">@Ui.Initial(userName)</span>
+                                @userName
+                            </span>
                         </li>
-                    </ul>
-                </div>
+                        <li>
+                            <form method="post" asp-controller="Account" asp-action="LogOut">
+                                <button type="submit" class="nav-link">@Ui.Icon("logout") Log out</button>
+                            </form>
+                        </li>
+                    }
+                    else
+                    {
+                        <li><a class="nav-link" aria-current="@Aria("Login")" asp-controller="Account" asp-action="LogIn">Log in</a></li>
+                        <li><a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register">Sign up</a></li>
+                    }
+                </ul>
             </div>
         </nav>
     </header>
 
-    @if (Demo.Enabled)
-    {
-        <div class="container">
-            <div class="alert alert-info text-center" role="status">
-                <strong>Demo mode:</strong> sample data resets when the app restarts.
-                Log in as <code class="text-dark fw-bold">@SeedData.DemoAdminUserName</code> (admin) or
-                <code class="text-dark fw-bold">@SeedData.DemoUserNames[0]</code> (regular user), password <code class="text-dark fw-bold">@SeedData.DemoPassword</code>.
+    <main id="main">
+        @if (TempData["message"] is string message && message.Length > 0)
+        {
+            <div class="container flash">
+                <div class="alert alert-success" role="status">@Ui.Icon("check")<span>@message</span></div>
             </div>
-        </div>
-    }
-    <div>
-        <main role="main" class="pb-1">
-            @RenderBody()
-        </main>
-    </div>
+        }
+        @if (TempData["error"] is string error && error.Length > 0)
+        {
+            <div class="container flash">
+                <div class="alert alert-error" role="alert">@Ui.Icon("alert")<span>@error</span></div>
+            </div>
+        }
+        @RenderBody()
+    </main>
 
-    <footer class="border-top footer text-muted mt-0">
-        <div class="container">
-            &copy; 2022 - Scandinavian_Food
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <a class="brand" asp-controller="Home" asp-action="Index">@Ui.BrandMark() <span>Scandinavian Food</span></a>
+            <ul class="footer-links">
+                <li><a asp-controller="Forum" asp-action="Index">Forum</a></li>
+                <li><a asp-controller="Quiz" asp-action="Index">Quiz</a></li>
+                <li><a asp-controller="Home" asp-action="History">Project history</a></li>
+            </ul>
+            <span>Built with ASP.NET Core &amp; EF Core · @DateTime.UtcNow.Year</span>
         </div>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @RenderSection("Scripts", required: false)
+
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -19,6 +19,10 @@ namespace Scandinavian_Food.Controllers
         [HttpGet]
         public IActionResult Register()
         {
+            if (signInManager.IsSignedIn(User))
+            {
+                return RedirectToAction("Index", "Home");
+            }
             ViewBag.Current = "Register";
             return View();
         }
@@ -26,6 +30,7 @@ namespace Scandinavian_Food.Controllers
         [HttpPost]
         public async Task<IActionResult> Register(RegisterVM model)
         {
+            ViewBag.Current = "Register";
             if (ModelState.IsValid)
             {
                 var user = new AppUser { UserName = model.Username };
@@ -49,6 +54,10 @@ namespace Scandinavian_Food.Controllers
         [HttpGet]
         public IActionResult LogIn(string returnURL = "")
         {
+            if (signInManager.IsSignedIn(User))
+            {
+                return RedirectToAction("Index", "Home");
+            }
             ViewBag.Current = "Login";
             var model = new LoginVM
             {
@@ -60,6 +69,7 @@ namespace Scandinavian_Food.Controllers
         [HttpPost]
         public async Task<IActionResult> LogIn(LoginVM model)
         {
+            ViewBag.Current = "Login";
             if (ModelState.IsValid)
             {
                 var result = await signInManager.PasswordSignInAsync(model.Username, model.Password, isPersistent: false, lockoutOnFailure: false);
@@ -74,8 +84,8 @@ namespace Scandinavian_Food.Controllers
                         return RedirectToAction("Index", "Home");
                     }
                 }
+                ModelState.AddModelError("", "That username and password don't match.");
             }
-            ModelState.AddModelError("", "Invalid username/password.");
             return View(model);
         }
 

@@ -1,5 +1,9 @@
-﻿@{
-    ViewBag.Title = "Access Denied";
+@{
+    ViewData["Title"] = "Access denied";
 }
-
-<h2>Access Denied</h2>
+<div class="container status-page">
+    <div class="status-code">403</div>
+    <h1>That page is for admins</h1>
+    <p>Your account doesn't have permission to view it. If you're trying the demo, log out and sign in as <code>@SeedData.DemoAdminUserName</code>.</p>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Back to home</a>
+</div>

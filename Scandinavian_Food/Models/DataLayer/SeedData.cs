@@ -12,7 +12,8 @@ namespace Scandinavian_Food.Models.DataLayer
         // Demo accounts. These passwords are public on purpose: they only exist in the demo database.
         public const string DemoAdminUserName = "demoadmin";
         public const string DemoPassword = "demo123";
-        public static readonly string[] DemoUserNames = { "LeifE", "SolaireA", "LautrecC" };
+        // Two Norwegian and two Swedish members.
+        public static readonly string[] DemoUserNames = { "Ingrid", "Lars", "Astrid", "Sven" };
 
         /// <summary>
         /// Creates or migrates the database, then seeds either the demo data (demo mode)
@@ -72,42 +73,58 @@ namespace Scandinavian_Food.Models.DataLayer
             }
 
             var now = DateTime.UtcNow;
+            var (ingrid, lars, astrid, sven) = (users[0], users[1], users[2], users[3]);
             var posts = new List<ForumPost>
             {
                 new ForumPost
                 {
                     Text = "Lefse is best with butter and sugar. Fight me.",
-                    Poster = users[0],
+                    Poster = ingrid,
                     PostDate = now.AddDays(-6),
                     ForumReplies =
                     {
-                        new ForumReply { ReplyText = "Cinnamon sugar is the only correct answer.", Replier = users[1], ReplyDate = now.AddDays(-5) },
-                        new ForumReply { ReplyText = "Lingonberry jam, every time.", Replier = users[2], ReplyDate = now.AddDays(-4) }
+                        new ForumReply { ReplyText = "Cinnamon sugar is the only correct answer.", Replier = sven, ReplyDate = now.AddDays(-5) },
+                        new ForumReply { ReplyText = "Lingonberry jam, every time.", Replier = astrid, ReplyDate = now.AddDays(-4) }
                     },
                     ForumRatings =
                     {
-                        new ForumRating { Rating = 9, Rater = users[1] },
-                        new ForumRating { Rating = 7, Rater = users[2] }
+                        new ForumRating { Rating = 9, Rater = sven },
+                        new ForumRating { Rating = 7, Rater = astrid }
                     }
                 },
                 new ForumPost
                 {
                     Text = "Has anyone tried making gravlax at home? How long do you cure it?",
-                    Poster = users[1],
-                    PostDate = now.AddDays(-3),
+                    Poster = astrid,
+                    PostDate = now.AddDays(-4),
                     ForumReplies =
                     {
-                        new ForumReply { ReplyText = "Two to three days in the fridge, weighted down.", Replier = users[0], ReplyDate = now.AddDays(-2) }
+                        new ForumReply { ReplyText = "Two to three days in the fridge, weighted down.", Replier = lars, ReplyDate = now.AddDays(-3) }
                     },
                     ForumRatings =
                     {
-                        new ForumRating { Rating = 8, Rater = users[0] }
+                        new ForumRating { Rating = 8, Rater = ingrid }
+                    }
+                },
+                new ForumPost
+                {
+                    Text = "Brunost on waffles: genius or crime?",
+                    Poster = lars,
+                    PostDate = now.AddDays(-2),
+                    ForumReplies =
+                    {
+                        new ForumReply { ReplyText = "Genius. Add a spoon of sour cream and some jam.", Replier = ingrid, ReplyDate = now.AddDays(-2).AddHours(3) }
+                    },
+                    ForumRatings =
+                    {
+                        new ForumRating { Rating = 9, Rater = astrid },
+                        new ForumRating { Rating = 6, Rater = sven }
                     }
                 },
                 new ForumPost
                 {
                     Text = "Kanelbullar recipe swap? Mine always come out too dry.",
-                    Poster = users[2],
+                    Poster = sven,
                     PostDate = now.AddDays(-1)
                 }
             };

@@ -1,18 +1,30 @@
-﻿@model ReplyVM
-
+@model ReplyVM
 @{
     ViewData["Title"] = "Reply";
+    var post = (ForumPost)ViewBag.Post;
 }
-<div class="text-center m-auto">
-    <h3 class="mb-3">Reply to this post:</h3>
-    <h2>@ViewBag.Post</h2>
-    <br />
-    <div asp-validation-summary="All" class="text-danger"></div>
-    <form method="post">
-        <p>Reply:</p>
-        <textarea placeholder="Add a public reply..." class="col-6" asp-for="ReplyText"></textarea>
-        <br /><br />
-        <input type="hidden" value="@Model.ForumPostId" asp-for="ForumPostId"/>
-        <button type="submit" class="btn btn-primary mb-3 col-1">Reply</button>
-    </form>
+<div class="container container-narrow page">
+    <a class="btn btn-ghost btn-sm" asp-action="Index" asp-fragment="post-@post.ForumPostId">← Back to the forum</a>
+    <header class="page-header" style="margin-top:1rem">
+        <h1>Reply to a post</h1>
+    </header>
+    <div class="card">
+        <blockquote class="quote">
+            <p>@post.Text</p>
+            <footer>@Ui.DisplayName(post.Poster?.UserName) · <time datetime="@Ui.IsoUtc(post.PostDate)">@Ui.ShortDate(post.PostDate)</time></footer>
+        </blockquote>
+        <form class="form" asp-action="AddReply" method="post">
+            <input type="hidden" asp-for="ForumPostId" />
+            <div asp-validation-summary="ModelOnly"></div>
+            <div class="field">
+                <label asp-for="ReplyText"></label>
+                <textarea class="textarea" asp-for="ReplyText" placeholder="Write a reply..." maxlength="100" autofocus></textarea>
+                <span asp-validation-for="ReplyText"></span>
+            </div>
+            <div class="composer-footer">
+                <span class="char-count" data-count-for="ReplyText" data-max="100"></span>
+                <button type="submit" class="btn btn-primary">@Ui.Icon("reply") Post reply</button>
+            </div>
+        </form>
+    </div>
 </div>

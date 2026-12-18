@@ -1,41 +1,32 @@
-﻿@model IEnumerable<Scandinavian_Food.Models.DomainModels.ForumReply>
-
+@model List<AdminRow<ForumReply>>
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Replies · Admin";
 }
-
-<h1>Index</h1>
-
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.ReplyText)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.ReplyDate)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.ReplyText)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.ReplyDate)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.ReplyId">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.ReplyId">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.ReplyId">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+<div class="container page">
+    <partial name="_AdminTabs" />
+    <div class="section-head"><div><h2>Replies</h2><p>@Model.Count repl@(Model.Count == 1 ? "y" : "ies")</p></div></div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>Reply</th><th>On post</th><th>Author</th><th>Date</th><th class="actions"><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="5" class="muted">No replies yet.</td></tr>
+                }
+                @foreach (var row in Model)
+                {
+                    <tr>
+                        <td class="truncate" title="@row.Item.ReplyText">@row.Item.ReplyText</td>
+                        <td class="truncate muted" title="@row.PostText">@row.PostText</td>
+                        <td>@Ui.DisplayName(row.Item.Replier?.UserName)</td>
+                        <td><time datetime="@Ui.IsoUtc(row.Item.ReplyDate)">@Ui.ShortDate(row.Item.ReplyDate)</time></td>
+                        <td class="actions">
+                            <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@row.Item.ReplyId">@Ui.Icon("edit") Edit</a>
+                            <a class="btn btn-ghost btn-sm" asp-action="Delete" asp-route-id="@row.Item.ReplyId">@Ui.Icon("trash") Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -22,7 +22,9 @@ var connectionString = ResolveSqlitePath(
 builder.Services.AddDbContext<SiteDbContext>(options =>
     options.UseSqlite(connectionString, sqlite => sqlite.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
 builder.Services.AddScoped<IPostRepository, PostRepository>();
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+    // Reject any POST without a valid anti-forgery token (forms add the token automatically).
+    options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute()));
 
 builder.Services.AddIdentity<AppUser, IdentityRole>(IdentitySetup.ConfigurePasswordRules)
     .AddEntityFrameworkStores<SiteDbContext>()

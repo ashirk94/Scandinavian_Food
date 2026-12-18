@@ -1,0 +1,58 @@
+@model ForumPost
+@{
+    var compact = ViewData["Compact"] as bool? ?? false;
+    var poster = Model.Poster?.UserName;
+    var average = Model.AverageRating;
+}
+<article class="card post" id="post-@Model.ForumPostId">
+    <div class="post-body">
+        <div class="post-meta">
+            <span class="avatar avatar-sm" style="--avatar: @Ui.AvatarColor(poster)">@Ui.Initial(poster)</span>
+            <strong>@Ui.DisplayName(poster)</strong>
+            <span class="dot" aria-hidden="true">·</span>
+            <time datetime="@Ui.IsoUtc(Model.PostDate)">@Ui.ShortDate(Model.PostDate)</time>
+        </div>
+        <p class="post-text">@Model.Text</p>
+    </div>
+
+    @if (!compact && Model.ForumReplies.Count > 0)
+    {
+        <ul class="replies" aria-label="Replies">
+            @foreach (var reply in Model.ForumReplies.OrderBy(r => r.ReplyDate))
+            {
+                var replier = reply.Replier?.UserName;
+                <li class="reply">
+                    <span class="avatar avatar-xs" style="--avatar: @Ui.AvatarColor(replier)">@Ui.Initial(replier)</span>
+                    <div class="reply-content">
+                        <div class="reply-meta"><strong>@Ui.DisplayName(replier)</strong><time datetime="@Ui.IsoUtc(reply.ReplyDate)">@Ui.ShortDate(reply.ReplyDate)</time></div>
+                        <p class="reply-text">@reply.ReplyText</p>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+
+    <div class="post-actions">
+        @if (average.HasValue)
+        {
+            <span class="rating-badge" title="Average of @Model.ForumRatings.Count rating@(Model.ForumRatings.Count == 1 ? "" : "s")">
+                @Ui.Icon("star") @average.Value.ToString("0.0") <span class="muted">(@Model.ForumRatings.Count)</span>
+            </span>
+        }
+        else
+        {
+            <span class="rating-badge is-empty">@Ui.Icon("star") No ratings yet</span>
+        }
+        <span class="muted small">@Model.ForumReplies.Count repl@(Model.ForumReplies.Count == 1 ? "y" : "ies")</span>
+        <span class="spacer"></span>
+        @if (compact)
+        {
+            <a class="btn btn-ghost btn-sm" asp-controller="Forum" asp-action="Index" asp-fragment="post-@Model.ForumPostId">View thread @Ui.Icon("arrow-right")</a>
+        }
+        else
+        {
+            <a class="btn btn-ghost btn-sm" asp-controller="Forum" asp-action="AddReply" asp-route-id="@Model.ForumPostId">@Ui.Icon("reply") Reply</a>
+            <a class="btn btn-ghost btn-sm" asp-controller="Forum" asp-action="AddRating" asp-route-id="@Model.ForumPostId">@Ui.Icon("star") Rate</a>
+        }
+    </div>
+</article>

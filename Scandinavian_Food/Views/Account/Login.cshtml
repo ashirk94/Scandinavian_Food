@@ -1,38 +1,40 @@
-﻿@model LoginVM
+@model LoginVM
+@inject DemoOptions Demo
 @{
-    ViewBag.Title = "Login";
-    ViewBag.Current = "Login";
+    ViewData["Title"] = "Log in";
 }
-<div class="container-fluid text-center">
-    <h1 class="mb-5">Login</h1>
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <form method="post" asp-action="LogIn" asp-route-returnUrl="@Model.ReturnUrl">
-        <div class="form-group row mt-3">
-            <div><label>Username:</label></div> <div>
-                <input asp-for="Username" class="form-control" />
-            </div>
-            <div class="col">
-                <span asp-validation-for="Username" class="text-danger"></span>
-            </div>
-        </div> <div class="form-group row mt-3">
-            <div><label>Password:</label></div> <div>
-                <input type="password" asp-for="Password" class="form-control" />
-            </div>
-            <div class="col">
-                <span asp-validation-for="Password" class="text-danger"></span>
-            </div>
+<div class="container container-tight auth">
+    <div class="card">
+        <div class="auth-header">
+            @Ui.BrandMark()
+            <h1>Welcome back</h1>
+            <p>Log in to post, reply and rate.</p>
         </div>
-        <div class="row">
-            <div class="mt-5">
-                <button type="submit" class="btn btn-primary">Log In</button>
+        <form class="form" method="post" asp-action="LogIn" asp-route-returnUrl="@Model.ReturnUrl" data-login>
+            <div asp-validation-summary="ModelOnly"></div>
+            <div class="field">
+                <label asp-for="Username"></label>
+                <input class="input" asp-for="Username" autocomplete="username" autofocus />
+                <span asp-validation-for="Username"></span>
             </div>
-        </div>
-    </form>
-    <br />
-    <div class="row">
-        <div class="mt-3">
-            Not registered?
-            <a asp-action="Register">Register as a new user</a>
-        </div>
+            <div class="field">
+                <label asp-for="Password"></label>
+                <input class="input" asp-for="Password" type="password" autocomplete="current-password" />
+                <span asp-validation-for="Password"></span>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Log in</button>
+
+            @if (Demo.Enabled)
+            {
+                <div class="demo-hint">
+                    <strong>Trying the demo?</strong> Sign in with one click:
+                    <div class="cluster" style="--gap: .5rem">
+                        <button type="button" class="btn btn-sm" data-demo-login data-user="@SeedData.DemoAdminUserName" data-password="@SeedData.DemoPassword">As admin (@SeedData.DemoAdminUserName)</button>
+                        <button type="button" class="btn btn-sm" data-demo-login data-user="@SeedData.DemoUserNames[0]" data-password="@SeedData.DemoPassword">As member (@SeedData.DemoUserNames[0])</button>
+                    </div>
+                </div>
+            }
+        </form>
+        <p class="auth-footer">New here? <a asp-action="Register">Create an account</a></p>
     </div>
 </div>

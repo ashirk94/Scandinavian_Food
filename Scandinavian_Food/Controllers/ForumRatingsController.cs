@@ -1,152 +1,93 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Scandinavian_Food.Models;
 using Scandinavian_Food.Models.DomainModels;
-using System.Linq;
-using System.Threading.Tasks;
+using Scandinavian_Food.Models.ViewModels;
 
 namespace Scandinavian_Food.Controllers
 {
+    /// <summary>Admin moderation for forum ratings.</summary>
     [Authorize(Roles = "Admin")]
     public class ForumRatingsController : Controller
     {
-        private readonly SiteDbContext _context;
+        private readonly SiteDbContext context;
 
         public ForumRatingsController(SiteDbContext context)
         {
-            _context = context;
+            this.context = context;
         }
 
-        // GET: ForumRatings
+        public override void OnActionExecuting(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext ctx)
+        {
+            ViewBag.Current = "Admin";
+            ViewBag.AdminTab = "Ratings";
+        }
+
+        private async Task<AdminRow<ForumRating>> LoadRow(int id)
+        {
+            var rating = await context.ForumRating.Include(r => r.Rater).FirstOrDefaultAsync(r => r.RatingId == id);
+            if (rating == null)
+            {
+                return null;
+            }
+            var postText = await context.ForumPosts.Where(p => p.ForumPostId == rating.ForumPostId)
+                .Select(p => p.Text).FirstOrDefaultAsync();
+            return new AdminRow<ForumRating>(rating, postText);
+        }
+
         public async Task<IActionResult> Index()
         {
-            return View(await _context.ForumRating.ToListAsync());
+            var postTexts = await context.ForumPosts.ToDictionaryAsync(p => p.ForumPostId, p => p.Text);
+            var ratings = await context.ForumRating.Include(r => r.Rater)
+                .OrderByDescending(r => r.RatingId).ToListAsync();
+            return View(ratings
+                .Select(r => new AdminRow<ForumRating>(r, postTexts.GetValueOrDefault(r.ForumPostId)))
+                .ToList());
         }
 
-        // GET: ForumRatings/Details/5
-        public async Task<IActionResult> Details(int? id)
+        public async Task<IActionResult> Edit(int id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var forumRating = await _context.ForumRating
-                .FirstOrDefaultAsync(m => m.RatingId == id);
-            if (forumRating == null)
-            {
-                return NotFound();
-            }
-
-            return View(forumRating);
+            var row = await LoadRow(id);
+            return row == null ? NotFound() : View(row);
         }
 
-        // GET: ForumRatings/Create
-        public IActionResult Create()
-        {
-            return View();
-        }
-
-        // POST: ForumRatings/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to, for 
-        // more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("RatingId,ForumPostId,Rating")] ForumRating forumRating)
+        public async Task<IActionResult> Edit(int id, int rating)
         {
-            if (ModelState.IsValid)
-            {
-                _context.Add(forumRating);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            return View(forumRating);
-        }
-
-        // GET: ForumRatings/Edit/5
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null)
+            var row = await LoadRow(id);
+            if (row == null)
             {
                 return NotFound();
             }
-
-            var forumRating = await _context.ForumRating.FindAsync(id);
-            if (forumRating == null)
+            row.Item.Rating = rating;
+            ModelState.Clear();
+            if (!TryValidateModel(row.Item))
             {
-                return NotFound();
+                return View(row);
             }
-            return View(forumRating);
-        }
-
-        // POST: ForumRatings/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to, for 
-        // more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("RatingId,ForumPostId,Rating")] ForumRating forumRating)
-        {
-            if (id != forumRating.RatingId)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(forumRating);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!ForumRatingExists(forumRating.RatingId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            return View(forumRating);
-        }
-
-        // GET: ForumRatings/Delete/5
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var forumRating = await _context.ForumRating
-                .FirstOrDefaultAsync(m => m.RatingId == id);
-            if (forumRating == null)
-            {
-                return NotFound();
-            }
-
-            return View(forumRating);
-        }
-
-        // POST: ForumRatings/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            var forumRating = await _context.ForumRating.FindAsync(id);
-            _context.ForumRating.Remove(forumRating);
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
+            TempData["message"] = "Rating updated.";
             return RedirectToAction(nameof(Index));
         }
 
-        private bool ForumRatingExists(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            return _context.ForumRating.Any(e => e.RatingId == id);
+            var row = await LoadRow(id);
+            return row == null ? NotFound() : View(row);
+        }
+
+        [HttpPost, ActionName("Delete")]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var rating = await context.ForumRating.FindAsync(id);
+            if (rating != null)
+            {
+                context.ForumRating.Remove(rating);
+                await context.SaveChangesAsync();
+                TempData["message"] = "Rating deleted.";
+            }
+            return RedirectToAction(nameof(Index));
         }
     }
 }

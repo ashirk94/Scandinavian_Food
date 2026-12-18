@@ -30,7 +30,7 @@ namespace Scandinavian_Food.Models.Repositories
 
         public async Task<ForumPost> GetById(int id)
         {
-            return await context.ForumPosts.FindAsync(id);
+            return await ForumPosts.FirstOrDefaultAsync(p => p.ForumPostId == id);
         }
 
         public async Task Insert(ForumPost post)

@@ -1,153 +1,93 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Scandinavian_Food.Models;
 using Scandinavian_Food.Models.DomainModels;
-using System.Linq;
-using System.Threading.Tasks;
+using Scandinavian_Food.Models.ViewModels;
 
 namespace Scandinavian_Food.Controllers
 {
+    /// <summary>Admin moderation for forum replies.</summary>
     [Authorize(Roles = "Admin")]
     public class ForumRepliesController : Controller
     {
-        private readonly SiteDbContext _context;
+        private readonly SiteDbContext context;
 
         public ForumRepliesController(SiteDbContext context)
         {
-            _context = context;
+            this.context = context;
         }
 
-        // GET: ForumReplies
+        public override void OnActionExecuting(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext ctx)
+        {
+            ViewBag.Current = "Admin";
+            ViewBag.AdminTab = "Replies";
+        }
+
+        private async Task<AdminRow<ForumReply>> LoadRow(int id)
+        {
+            var reply = await context.ForumReply.Include(r => r.Replier).FirstOrDefaultAsync(r => r.ReplyId == id);
+            if (reply == null)
+            {
+                return null;
+            }
+            var postText = await context.ForumPosts.Where(p => p.ForumPostId == reply.ForumPostId)
+                .Select(p => p.Text).FirstOrDefaultAsync();
+            return new AdminRow<ForumReply>(reply, postText);
+        }
+
         public async Task<IActionResult> Index()
         {
-            ViewBag.Current = "ForumReplies";
-            return View(await _context.ForumReply.ToListAsync());
+            var postTexts = await context.ForumPosts.ToDictionaryAsync(p => p.ForumPostId, p => p.Text);
+            var replies = await context.ForumReply.Include(r => r.Replier)
+                .OrderByDescending(r => r.ReplyDate).ToListAsync();
+            return View(replies
+                .Select(r => new AdminRow<ForumReply>(r, postTexts.GetValueOrDefault(r.ForumPostId)))
+                .ToList());
         }
 
-        // GET: ForumReplies/Details/5
-        public async Task<IActionResult> Details(int? id)
+        public async Task<IActionResult> Edit(int id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var forumReply = await _context.ForumReply
-                .FirstOrDefaultAsync(m => m.ReplyId == id);
-            if (forumReply == null)
-            {
-                return NotFound();
-            }
-
-            return View(forumReply);
+            var row = await LoadRow(id);
+            return row == null ? NotFound() : View(row);
         }
 
-        // GET: ForumReplies/Create
-        public IActionResult Create()
-        {
-            return View();
-        }
-
-        // POST: ForumReplies/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to, for 
-        // more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("ReplyId,ForumPostId,ReplyText,ReplyDate")] ForumReply forumReply)
+        public async Task<IActionResult> Edit(int id, string replyText)
         {
-            if (ModelState.IsValid)
-            {
-                _context.Add(forumReply);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            return View(forumReply);
-        }
-
-        // GET: ForumReplies/Edit/5
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null)
+            var row = await LoadRow(id);
+            if (row == null)
             {
                 return NotFound();
             }
-
-            var forumReply = await _context.ForumReply.FindAsync(id);
-            if (forumReply == null)
+            row.Item.ReplyText = replyText?.Trim();
+            ModelState.Clear();
+            if (!TryValidateModel(row.Item))
             {
-                return NotFound();
+                return View(row);
             }
-            return View(forumReply);
-        }
-
-        // POST: ForumReplies/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to, for 
-        // more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("ReplyId,ForumPostId,ReplyText,ReplyDate")] ForumReply forumReply)
-        {
-            if (id != forumReply.ReplyId)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(forumReply);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!ForumReplyExists(forumReply.ReplyId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            return View(forumReply);
-        }
-
-        // GET: ForumReplies/Delete/5
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var forumReply = await _context.ForumReply
-                .FirstOrDefaultAsync(m => m.ReplyId == id);
-            if (forumReply == null)
-            {
-                return NotFound();
-            }
-
-            return View(forumReply);
-        }
-
-        // POST: ForumReplies/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            var forumReply = await _context.ForumReply.FindAsync(id);
-            _context.ForumReply.Remove(forumReply);
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
+            TempData["message"] = "Reply updated.";
             return RedirectToAction(nameof(Index));
         }
 
-        private bool ForumReplyExists(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            return _context.ForumReply.Any(e => e.ReplyId == id);
+            var row = await LoadRow(id);
+            return row == null ? NotFound() : View(row);
+        }
+
+        [HttpPost, ActionName("Delete")]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var reply = await context.ForumReply.FindAsync(id);
+            if (reply != null)
+            {
+                context.ForumReply.Remove(reply);
+                await context.SaveChangesAsync();
+                TempData["message"] = "Reply deleted.";
+            }
+            return RedirectToAction(nameof(Index));
         }
     }
 }

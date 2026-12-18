@@ -1,0 +1,14 @@
+@{
+    var tab = ViewBag.AdminTab as string;
+    string Aria(string name) => tab == name ? "page" : null;
+}
+<div class="page-header">
+    <span class="eyebrow">Admin</span>
+    <h1>Moderation</h1>
+</div>
+<nav class="admin-tabs" aria-label="Admin sections">
+    <a asp-controller="Admin" asp-action="Index" aria-current="@Aria("Users")">Users</a>
+    <a asp-controller="ForumPosts" asp-action="Index" aria-current="@Aria("Posts")">Posts</a>
+    <a asp-controller="ForumReplies" asp-action="Index" aria-current="@Aria("Replies")">Replies</a>
+    <a asp-controller="ForumRatings" asp-action="Index" aria-current="@Aria("Ratings")">Ratings</a>
+</nav>

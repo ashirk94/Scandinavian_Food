@@ -1,33 +1,20 @@
-﻿@model Scandinavian_Food.Models.DomainModels.ForumReply
-
+@model AdminRow<ForumReply>
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "Delete reply · Admin";
 }
-
-<h1>Delete</h1>
-
-<h3>Are you sure you want to delete this?</h3>
-<div>
-    <h4>ForumReply</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ReplyText)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ReplyText)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ReplyDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ReplyDate)
-        </dd>
-    </dl>
-    
-    <form asp-action="Delete">
-        <input type="hidden" asp-for="ReplyId" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-action="Index">Back to List</a>
-    </form>
+<div class="container page">
+    <partial name="_AdminTabs" />
+    <div class="container-narrow" style="padding:0">
+        <h2>Delete this reply?</h2>
+        <div class="card danger-zone">
+            <blockquote class="quote">
+                <p>@Model.Item.ReplyText</p>
+                <footer>@Ui.DisplayName(Model.Item.Replier?.UserName) · on "@Model.PostText"</footer>
+            </blockquote>
+            <form asp-action="Delete" asp-route-id="@Model.Item.ReplyId" method="post" class="cluster">
+                <button type="submit" class="btn btn-danger">@Ui.Icon("trash") Delete reply</button>
+                <a class="btn btn-ghost" asp-action="Index">Cancel</a>
+            </form>
+        </div>
+    </div>
 </div>

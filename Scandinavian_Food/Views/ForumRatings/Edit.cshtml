@@ -1,39 +1,31 @@
-﻿@model Scandinavian_Food.Models.DomainModels.ForumRating
-
+@model AdminRow<ForumRating>
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Edit rating · Admin";
 }
-
-<h1>Edit</h1>
-
-<h4>ForumRating</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="RatingId" />
-            <div class="form-group">
-                <label asp-for="ForumPostId" class="control-label"></label>
-                <select asp-for="ForumPostId" class="form-control" asp-items="ViewBag.ForumPostId"></select>
-                <span asp-validation-for="ForumPostId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Rating" class="control-label"></label>
-                <input asp-for="Rating" class="form-control" />
-                <span asp-validation-for="Rating" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+<div class="container page">
+    <partial name="_AdminTabs" />
+    <div class="container-narrow" style="padding:0">
+        <h2>Edit rating</h2>
+        <div class="card">
+            <dl class="detail-list">
+                <dt>On post</dt><dd>@(Model.PostText ?? "(deleted post)")</dd>
+                <dt>Rated by</dt><dd>@Ui.DisplayName(Model.Item.Rater?.UserName)</dd>
+            </dl>
+            <form class="form" asp-action="Edit" asp-route-id="@Model.Item.RatingId" method="post">
+                <div asp-validation-summary="All"></div>
+                <fieldset class="rating-picker">
+                    <legend>Rating</legend>
+                    @for (int i = 1; i <= 10; i++)
+                    {
+                        <input type="radio" id="rating-@i" name="rating" value="@i" checked="@(Model.Item.Rating == i)" required />
+                        <label for="rating-@i">@i</label>
+                    }
+                </fieldset>
+                <div class="cluster">
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                    <a class="btn btn-ghost" asp-action="Index">Cancel</a>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}

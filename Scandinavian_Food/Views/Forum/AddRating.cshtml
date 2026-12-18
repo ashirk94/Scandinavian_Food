@@ -1,18 +1,40 @@
-﻿@model RatingVM
-
+@model RatingVM
 @{
-    ViewData["Title"] = "Rate Post";
+    ViewData["Title"] = "Rate post";
+    var post = (ForumPost)ViewBag.Post;
 }
-<div class="text-center m-auto">
-    <h3 class="mb-3">Rate this Post</h3>
-    <h2>@ViewBag.Post</h2>
-    <br />
-    <div asp-validation-summary="All" class="text-danger"></div>
-    <form method="post">
-        <p>Rating (1-10):</p>
-        <input class="col-2" asp-for="Rating"/>
-        <br /><br />
-        <input type="hidden" value="@Model.ForumPostId" asp-for="ForumPostId"/>
-        <button type="submit" class="btn btn-primary mb-3 col-1">Rate</button>
-    </form>
+<div class="container container-narrow page">
+    <a class="btn btn-ghost btn-sm" asp-action="Index" asp-fragment="post-@post.ForumPostId">← Back to the forum</a>
+    <header class="page-header" style="margin-top:1rem">
+        <h1>Rate this post</h1>
+        @if (Model.Rating > 0)
+        {
+            <p>You rated this post @Model.Rating. Pick a new score to change it.</p>
+        }
+    </header>
+    <div class="card">
+        <blockquote class="quote">
+            <p>@post.Text</p>
+            <footer>@Ui.DisplayName(post.Poster?.UserName) · <time datetime="@Ui.IsoUtc(post.PostDate)">@Ui.ShortDate(post.PostDate)</time></footer>
+        </blockquote>
+        <form class="form" asp-action="AddRating" method="post">
+            <input type="hidden" asp-for="ForumPostId" />
+            <div asp-validation-summary="All"></div>
+            <div>
+                <fieldset class="rating-picker">
+                    <legend>Your rating</legend>
+                    @for (int i = 1; i <= 10; i++)
+                    {
+                        <input type="radio" id="rating-@i" name="Rating" value="@i" checked="@(Model.Rating == i)" required />
+                        <label for="rating-@i">@i</label>
+                    }
+                </fieldset>
+                <div class="rating-scale"><span>Not for me</span><span>Perfection</span></div>
+            </div>
+            <div class="composer-footer">
+                <span></span>
+                <button type="submit" class="btn btn-primary">@Ui.Icon("star") Save rating</button>
+            </div>
+        </form>
+    </div>
 </div>

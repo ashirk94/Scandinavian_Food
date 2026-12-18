@@ -1,29 +1,34 @@
-﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Scandinavian_Food.Models;
+using Scandinavian_Food.Models.Quiz;
+using Scandinavian_Food.Models.ViewModels;
 
 namespace Scandinavian_Food.Controllers
 {
     public class QuizController : Controller
     {
-        //quiz actions
-        //require login
-        [Authorize]
         [HttpGet]
         public IActionResult Index()
         {
             ViewBag.Current = "Quiz";
-            QuizVM state = new QuizVM();
-            return View(state);
+            return View(new QuizVM());
         }
-        [Authorize]
-        [HttpPost]
-        public IActionResult Index(QuizVM state)
-        {
-            //get score from function in model
-            state.Score = state.NumCorrect();
 
-            return View(state);
+        [HttpPost]
+        public IActionResult Index(QuizVM quiz)
+        {
+            ViewBag.Current = "Quiz";
+            quiz.Answers ??= new();
+
+            var unanswered = QuizGrader.Unanswered(quiz.Questions, quiz.Answers);
+            if (unanswered.Count > 0)
+            {
+                ModelState.AddModelError("",
+                    $"Please answer every question ({unanswered.Count} left).");
+                return View(quiz);
+            }
+
+            quiz.Result = QuizGrader.Grade(quiz.Questions, quiz.Answers);
+            return View(quiz);
         }
     }
 }

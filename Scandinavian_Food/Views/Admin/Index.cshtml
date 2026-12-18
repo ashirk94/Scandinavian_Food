@@ -1,88 +1,74 @@
-﻿@using Scandinavian_Food.Models
-@using Scandinavian_Food.Models.ViewModels
 @model AdminVM
+@inject UserManager<AppUser> UserManager
 @{
-    ViewData["Title"] = " | Manage Users"; 
-    ViewBag.Current = "Admin";
+    ViewData["Title"] = "Users · Admin";
+    var me = UserManager.GetUserId(User);
+    var hasAdminRole = Model.Roles.Any(r => r.Name == SeedData.AdminRole);
 }
+<div class="container page">
+    <partial name="_AdminTabs" />
 
-<div class="container text-center">
-    <h1 class="mb-2">Manage Users</h1>
-<h5 class="mt-2"><a class="btn btn-outline-primary" asp-action="Add">Add a User</a></h5>
+    <div class="section-head">
+        <div>
+            <h2>Users</h2>
+            <p>@Model.Users.Count() account@(Model.Users.Count() == 1 ? "" : "s")</p>
+        </div>
+        <a class="btn btn-primary" asp-action="Add">@Ui.Icon("plus") Add user</a>
+    </div>
 
-<table class="table table-bordered table-striped table-sm">
-    <thead>
-        <tr><th>Username</th><th>Roles</th><th></th><th></th><th></th></tr>
-    </thead>
-    <tbody>
-        @if (Model.Users.Count() == 0)
-        {
-<tr><td colspan="5">There are no user accounts.</td></tr> }
-            else
-            {
-@foreach (AppUser user in Model.Users)
-{
-<tr>
-    <td>@user.UserName</td>
-    <td>
-        @foreach (string roleName in user.RoleNames)
-        {
-<div>@roleName</div>}
-    </td>
-    <td>
-        <form method="post" asp-action="Delete" asp-route-id="@user.Id">
-            <button type="submit" class="btn btn-outline-primary"> Delete User</button>
-        </form>
-    </td>
-    <td>
-        <form method="post" asp-action="AddToAdmin" asp-route-id="@user.Id">
-            <button type="submit" class="btn btn-outline-primary"> Add To Admin</button>
-        </form>
-    </td>
-    <td>
-        <form method="post" asp-action="RemoveFromAdmin" asp-route-id="@user.Id">
-            <button type="submit" class="btn btn-outline-primary"> Remove From Admin</button>
-        </form>
-    </td>
-</tr>}}
-    </tbody>
-</table>
+    @if (!hasAdminRole)
+    {
+        <div class="alert alert-info" style="margin-bottom:1rem">
+            @Ui.Icon("info")
+            <form method="post" asp-action="CreateAdminRole">The Admin role is missing. <button class="link-button" type="submit">Create it</button></form>
+        </div>
+    }
 
-<h1 class="mb-2">Manage Roles</h1>
-
-@if (Model.Roles.Count() == 0)
-{
-    <form method="post" asp-action="CreateAdminRole">
-        <button type="submit" class="btn btn-outline-primary">
-            Create Admin Role
-        </button>
-    </form>
-}
-else
-{
-    <table class="table table-bordered table-striped table-sm">
-        <thead>
-            <tr><th>Role</th><th></th></tr>
-        </thead>
-        <tbody>
-            @foreach (var role in Model.Roles)
-            {
-                <tr>
-                    <td>@role.Name</td>
-                    <td>
-                        <form method="post" asp-action="DeleteRole"
-                              asp-route-id="@role.Id">
-                            <button type="submit" class="btn btn-outline-primary">
-                                Delete Role
-                            </button>
-                        </form>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
-
-<div class="text-danger">@TempData["message"]</div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr><th>User</th><th>Roles</th><th class="actions"><span class="visually-hidden">Actions</span></th></tr>
+            </thead>
+            <tbody>
+                @if (!Model.Users.Any())
+                {
+                    <tr><td colspan="3" class="muted">There are no user accounts.</td></tr>
+                }
+                @foreach (var user in Model.Users)
+                {
+                    var isAdmin = user.RoleNames.Contains(SeedData.AdminRole);
+                    var isMe = user.Id == me;
+                    <tr>
+                        <td>
+                            <span class="user-cell">
+                                <span class="avatar avatar-sm" style="--avatar: @Ui.AvatarColor(user.UserName)">@Ui.Initial(user.UserName)</span>
+                                @user.UserName
+                                @if (isMe) { <span class="badge badge-you">You</span> }
+                            </span>
+                        </td>
+                        <td>
+                            @if (isAdmin) { <span class="badge badge-admin">Admin</span> }
+                            else { <span class="badge">Member</span> }
+                        </td>
+                        <td class="actions">
+                            @if (!isMe)
+                            {
+                                if (isAdmin)
+                                {
+                                    <form method="post" asp-action="RemoveFromAdmin" asp-route-id="@user.Id"><button type="submit" class="btn btn-ghost btn-sm">Remove admin</button></form>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-action="AddToAdmin" asp-route-id="@user.Id"><button type="submit" class="btn btn-ghost btn-sm">Make admin</button></form>
+                                }
+                                <form method="post" asp-action="Delete" asp-route-id="@user.Id" onsubmit="return confirm('Delete @user.UserName? Their posts will stay, shown as (deleted user).');">
+                                    <button type="submit" class="btn btn-ghost btn-sm" aria-label="Delete @user.UserName">@Ui.Icon("trash") Delete</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </div>
-

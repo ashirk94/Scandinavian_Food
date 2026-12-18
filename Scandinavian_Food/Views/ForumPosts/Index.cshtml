@@ -1,41 +1,36 @@
-﻿@model IEnumerable<Scandinavian_Food.Models.DomainModels.ForumPost>
-
+@model List<ForumPost>
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Posts · Admin";
 }
-
-<h1>Index</h1>
-
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Text)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.PostDate)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Text)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.PostDate)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.ForumPostId">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.ForumPostId">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.ForumPostId">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+<div class="container page">
+    <partial name="_AdminTabs" />
+    <div class="section-head">
+        <div><h2>Posts</h2><p>@Model.Count post@(Model.Count == 1 ? "" : "s"). Deleting a post also deletes its replies and ratings.</p></div>
+        <a class="btn btn-primary" asp-action="Create">@Ui.Icon("plus") New post</a>
+    </div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>Post</th><th>Author</th><th>Posted</th><th>Replies</th><th>Rating</th><th class="actions"><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="muted">No posts yet.</td></tr>
+                }
+                @foreach (var post in Model)
+                {
+                    <tr>
+                        <td class="truncate" title="@post.Text">@post.Text</td>
+                        <td>@Ui.DisplayName(post.Poster?.UserName)</td>
+                        <td><time datetime="@Ui.IsoUtc(post.PostDate)">@Ui.ShortDate(post.PostDate)</time></td>
+                        <td>@post.ForumReplies.Count</td>
+                        <td>@(post.AverageRating?.ToString("0.0") ?? "–")</td>
+                        <td class="actions">
+                            <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@post.ForumPostId">@Ui.Icon("edit") Edit</a>
+                            <a class="btn btn-ghost btn-sm" asp-action="Delete" asp-route-id="@post.ForumPostId">@Ui.Icon("trash") Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

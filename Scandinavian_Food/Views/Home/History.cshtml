@@ -1,0 +1,60 @@
+@model IReadOnlyList<Era>
+@{
+    ViewData["Title"] = "Project history";
+}
+<div class="container container-narrow page">
+    <header class="page-header">
+        <span class="eyebrow">Project history</span>
+        <h1>From a class lab to a full-stack app</h1>
+        <p>
+            Scandinavian Food started in October 2021 as a series of weekly labs at Lane Community College.
+            Here's how it grew, what each step added, and what I learned along the way.
+        </p>
+    </header>
+
+    @foreach (var era in Model)
+    {
+        <section class="era">
+            <div class="era-head">
+                <span class="eyebrow">@era.Period</span>
+                <h2>@era.Name</h2>
+                <p class="muted">@era.Intro</p>
+            </div>
+            <ol class="timeline">
+                @foreach (var m in era.Milestones)
+                {
+                    <li class="milestone">
+                        <span class="milestone-dot" aria-hidden="true"></span>
+                        <div class="card">
+                            <div class="milestone-meta">
+                                <span class="badge badge-admin">@m.Label</span>
+                                <span class="muted small">@m.Date</span>
+                            </div>
+                            <h3>@m.Title</h3>
+                            <p>@m.Summary</p>
+                            <div class="milestone-cols">
+                                <div>
+                                    <h4>What I built</h4>
+                                    <ul>@foreach (var b in m.Built) { <li>@b</li> }</ul>
+                                </div>
+                                <div>
+                                    <h4>What I learned</h4>
+                                    <ul>@foreach (var l in m.Learned) { <li>@l</li> }</ul>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                }
+            </ol>
+        </section>
+    }
+
+    <div class="card card-flat" style="text-align:center">
+        <h2>See it in action</h2>
+        <p class="muted">Everything above is running on this site.</p>
+        <div class="cluster" style="justify-content:center">
+            <a class="btn btn-primary" asp-controller="Forum" asp-action="Index">Visit the forum</a>
+            <a class="btn" asp-controller="Quiz" asp-action="Index">Take the quiz</a>
+        </div>
+    </div>
+</div>
