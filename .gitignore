@@ -349,16 +349,16 @@ MigrationBackup/
 # Ionide (cross platform F# VS Code tools) working folder
 .ionide/
 
-appsettings.json
-appsettings.Development.json
+
 
 # ---------------------------------------------------------------
 # Scandinavian_Food project-specific ignores
 # ---------------------------------------------------------------
 
-# Secrets and local configuration (connection strings, admin password)
-appsettings.*.json
-!appsettings.example.json
+# Secrets and local configuration. appsettings.json / appsettings.Development.json are
+# committed and must never hold secrets: use `dotnet user-secrets` or environment variables.
+appsettings.Local.json
+appsettings.Production.json
 secrets.json
 *.secrets.json
 .env
@@ -372,6 +372,12 @@ secrets.json
 *.pubxml.user
 *.publishsettings
 *.azurePubxml
+
+# Local SQLite databases
+App_Data/
+*.db
+*.db-shm
+*.db-wal
 
 # Git bundles / archives
 *.bundle
@@ -391,3 +397,6 @@ InfoSiteTests/
 Thumbs.db
 Desktop.ini
 $RECYCLE.BIN/
+
+# Local Claude Code preview config
+.claude/

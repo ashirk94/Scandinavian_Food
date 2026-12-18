@@ -24,16 +24,13 @@ namespace Scandinavian_Food.Controllers
 
         //forum
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public IActionResult Index()
         {
             ViewBag.Current = "Forum";
             //query posts by date
-            List<ForumPost> posts = new List<ForumPost>();
-            await Task.Run(() =>
-               posts = PostData.ForumPosts
-                             .OrderBy(p => p.PostDate)
-                             .ToList<ForumPost>()
-            );
+            List<ForumPost> posts = PostData.ForumPosts
+                .OrderBy(p => p.PostDate)
+                .ToList();
             // pass to vm
             var forumVM = new ForumVM
             {
@@ -82,6 +79,10 @@ namespace Scandinavian_Food.Controllers
                 ReplyText = ""
             };
             var post = await PostData.GetById(replyVM.ForumPostId);
+            if (post == null)
+            {
+                return NotFound();
+            }
             ViewBag.Post = post.Text;
 
             return View(replyVM);
@@ -122,6 +123,10 @@ namespace Scandinavian_Food.Controllers
                 Rating = 5
             };
             var post = await PostData.GetById(ratingVM.ForumPostId);
+            if (post == null)
+            {
+                return NotFound();
+            }
             ViewBag.Post = post.Text;
 
             return View(ratingVM);

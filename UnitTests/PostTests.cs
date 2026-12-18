@@ -1,9 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Scandinavian_Food.Controllers;
 using Scandinavian_Food.Models.DomainModels;
 using Scandinavian_Food.Models.Repositories;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+using Scandinavian_Food.Models.ViewModels;
 using Xunit;
 
 namespace UnitTests
@@ -11,34 +10,34 @@ namespace UnitTests
     public class PostTests
     {
         [Fact]
-        public async Task AddPostTestAsync()
+        public async Task Index_ReturnsAllPostsOldestFirst()
         {
             var fakePostRepo = new FakePostRepo();
             var controller = new ForumController(null, fakePostRepo);
 
-            //example posts
-            var post1 = new ForumPost()
-            {
-                Text = "hello",
-                ForumPostId = 1
-            };
-            var post2 = new ForumPost()
-            {
-                Text = "world",
-                ForumPostId = 2
-            };
-            //add to repo
-            await fakePostRepo.Insert(post1);
-            await fakePostRepo.Insert(post2);
+            var newer = new ForumPost { Text = "world", ForumPostId = 2, PostDate = new DateTime(2022, 1, 2) };
+            var older = new ForumPost { Text = "hello", ForumPostId = 1, PostDate = new DateTime(2022, 1, 1) };
+            await fakePostRepo.Insert(newer);
+            await fakePostRepo.Insert(older);
 
-            //actions
-            var viewResult = (ViewResult)await controller.Index();
+            var viewResult = Assert.IsType<ViewResult>(controller.Index());
+            var model = Assert.IsType<ForumVM>(viewResult.Model);
 
-            //assert tests
-            var posts = (List<ForumPost>)viewResult.ViewData.Model;
-            Assert.Equal(2, posts.Count);
-            Assert.Equal(posts[0].Text, post1.Text);
-            Assert.Equal(posts[1].Text, post2.Text);
+            Assert.Equal(2, model.Posts.Count);
+            Assert.Equal("hello", model.Posts[0].Text);
+            Assert.Equal("world", model.Posts[1].Text);
+            Assert.Equal("", model.PostText);
+        }
+
+        [Fact]
+        public async Task FakeRepo_GetById_FindsPostById()
+        {
+            var repo = new FakePostRepo();
+            await repo.Insert(new ForumPost { Text = "first", ForumPostId = 10 });
+            await repo.Insert(new ForumPost { Text = "second", ForumPostId = 20 });
+
+            Assert.Equal("second", (await repo.GetById(20)).Text);
+            Assert.Null(await repo.GetById(0));
         }
     }
 }

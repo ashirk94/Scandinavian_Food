@@ -1,6 +1,7 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
+    @inject Scandinavian_Food.Models.DataLayer.DemoOptions Demo
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta property="og:title" content="Scandinavian Food" />
@@ -17,7 +18,7 @@ This is the first site I have made with ASP.NET Core and have been steadily addi
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-light border-bottom box-shadow mb-3">
             <div class="container">
-                <button class="navbar-toggler navbar-toggler-right m-auto" type="button" data-toggle="collapse" data-target="#navwrapper" aria-controls="navwrapper"
+                <button class="navbar-toggler navbar-toggler-right m-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navwrapper" aria-controls="navwrapper"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
@@ -34,7 +35,7 @@ This is the first site I have made with ASP.NET Core and have been steadily addi
                         </li>
                     </ul>
 
-                    <ul class="navbar-nav ml-auto">
+                    <ul class="navbar-nav ms-auto">
                         <!-- Login buttons and links -->
                         @using Microsoft.AspNetCore.Identity
                         @inject SignInManager<AppUser> signInManager
@@ -82,7 +83,7 @@ This is the first site I have made with ASP.NET Core and have been steadily addi
                             </li>
                         }
                         <li class="nav-item">
-                            <div class="btn nav-link m-auto active" id="noclick">@User.Identity.Name</div>
+                            <div class="btn nav-link m-auto active" id="noclick">@User.Identity?.Name</div>
                         </li>
                     </ul>
                 </div>
@@ -90,6 +91,16 @@ This is the first site I have made with ASP.NET Core and have been steadily addi
         </nav>
     </header>
 
+    @if (Demo.Enabled)
+    {
+        <div class="container">
+            <div class="alert alert-info text-center" role="status">
+                <strong>Demo mode:</strong> sample data resets when the app restarts.
+                Log in as <code class="text-dark fw-bold">@SeedData.DemoAdminUserName</code> (admin) or
+                <code class="text-dark fw-bold">@SeedData.DemoUserNames[0]</code> (regular user), password <code class="text-dark fw-bold">@SeedData.DemoPassword</code>.
+            </div>
+        </div>
+    }
     <div>
         <main role="main" class="pb-1">
             @RenderBody()

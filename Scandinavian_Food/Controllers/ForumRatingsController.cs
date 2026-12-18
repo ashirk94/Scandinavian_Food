@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Scandinavian_Food.Models;
 using Scandinavian_Food.Models.DomainModels;
@@ -7,6 +8,7 @@ using System.Threading.Tasks;
 
 namespace Scandinavian_Food.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class ForumRatingsController : Controller
     {
         private readonly SiteDbContext _context;

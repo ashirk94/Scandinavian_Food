@@ -26,7 +26,7 @@
         </div>
         <div class="d-flex m-3 justify-content-center">
             <div>
-                <p class="m-3"><strong>User: </strong>&nbsp; @post.Poster</p>
+                <p class="m-3"><strong>User: </strong>&nbsp; @(post.Poster?.UserName ?? "(deleted user)")</p>
             </div>
 
             <div>
@@ -48,7 +48,7 @@
                         <div class="d-flex m-3 justify-content-center">
                             <div>
                                 
-                                <p class="m-3"><strong>User: </strong>&nbsp; @reply.Replier.UserName</p>
+                                <p class="m-3"><strong>User: </strong>&nbsp; @(reply.Replier?.UserName ?? "(deleted user)")</p>
                             </div>
                             <div>
                                 
@@ -70,7 +70,7 @@
                     <div>
                         <h3 class="m-3">@rating.Rating</h3>
                         <div>
-                            <p class="m-3"><strong>User: </strong>&nbsp; @rating.Rater.UserName</p>
+                            <p class="m-3"><strong>User: </strong>&nbsp; @(rating.Rater?.UserName ?? "(deleted user)")</p>
                         </div>
                     </div>
                 }

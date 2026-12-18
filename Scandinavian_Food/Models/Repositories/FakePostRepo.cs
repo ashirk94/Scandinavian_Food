@@ -15,31 +15,36 @@ namespace Scandinavian_Food.Models.Repositories
             get { return posts.AsQueryable<ForumPost>(); }
         }
 
-        public async Task<ForumPost> GetById(int id)
+        public Task<ForumPost> GetById(int id)
         {
-            return await Task.Run(() => posts[id]);
+            return Task.FromResult(posts.FirstOrDefault(p => p.ForumPostId == id));
         }
 
-        public async Task Insert(ForumPost post)
+        public Task Insert(ForumPost post)
         {
-            await Task.Run(() => posts.Add(post));
+            posts.Add(post);
+            return Task.CompletedTask;
         }
 
-        public async Task Delete(int id)
+        public Task Delete(int id)
         {
-            ForumPost post = await Task.Run(() => posts[id]);
-            posts.Remove(post);
+            posts.RemoveAll(p => p.ForumPostId == id);
+            return Task.CompletedTask;
         }
 
-        public async Task Update(ForumPost post)
+        public Task Update(ForumPost post)
         {
-            ForumPost myPost = await Task.Run(() => posts[post.ForumPostId]);
-            await Task.Run(() => myPost = post);
+            int index = posts.FindIndex(p => p.ForumPostId == post.ForumPostId);
+            if (index >= 0)
+            {
+                posts[index] = post;
+            }
+            return Task.CompletedTask;
         }
 
-        public async Task Save()
+        public Task Save()
         {
-            await Task.Run(() => Console.WriteLine("Saved"));
+            return Task.CompletedTask;
         }
     }
 }

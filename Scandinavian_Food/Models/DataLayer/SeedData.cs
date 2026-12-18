@@ -1,89 +1,156 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Scandinavian_Food.Models.DomainModels;
-using System;
-using System.Threading.Tasks;
 
 namespace Scandinavian_Food.Models.DataLayer
 {
     public static class SeedData
     {
-        // password hidden
-        private const string USERNAME = "admin";
-        private const string ROLE_NAME = "Admin";
-        private const string ID1 = "A";
-        private const string ID2 = "B";
-        private const string ID3 = "C";
+        public const string AdminRole = "Admin";
 
-        public static async Task SeedAdminUser(IServiceProvider serviceProvider, string password)
+        // Demo accounts. These passwords are public on purpose: they only exist in the demo database.
+        public const string DemoAdminUserName = "demoadmin";
+        public const string DemoPassword = "demo123";
+        public static readonly string[] DemoUserNames = { "LeifE", "SolaireA", "LautrecC" };
+
+        /// <summary>
+        /// Creates or migrates the database, then seeds either the demo data (demo mode)
+        /// or the real admin account (when an admin password is configured).
+        /// </summary>
+        public static async Task InitializeAsync(IServiceProvider services, IConfiguration config, DemoOptions demo)
         {
-            //managers from serviceprovider
-            UserManager<AppUser> userManager =
-                serviceProvider.GetRequiredService<UserManager<AppUser>>();
-            RoleManager<IdentityRole> roleManager =
-                serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+            var context = services.GetRequiredService<SiteDbContext>();
+            var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(SeedData));
 
-
-            // if role doesn't exist, create it
-            var adminRole = await roleManager.FindByNameAsync(ROLE_NAME);
-            if (adminRole == null)
+            if (demo.Enabled && demo.ResetOnStartup)
             {
-                await roleManager.CreateAsync(new IdentityRole(ROLE_NAME));
+                await context.Database.EnsureDeletedAsync();
+            }
+            await context.Database.MigrateAsync();
+
+            var userManager = services.GetRequiredService<UserManager<AppUser>>();
+            var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+            await EnsureRoleAsync(roleManager, AdminRole);
+
+            if (demo.Enabled)
+            {
+                await SeedDemoDataAsync(context, userManager, logger);
+                return;
             }
 
-            if (await userManager.FindByNameAsync(USERNAME) == null)
+            var adminUserName = config["Admin:UserName"];
+            if (string.IsNullOrWhiteSpace(adminUserName))
             {
-                var user = new AppUser { UserName = USERNAME };
-                var result = await userManager.CreateAsync(user, password);
-                if (result.Succeeded)
+                adminUserName = "admin";
+            }
+            var adminPassword = config["Admin:Password"];
+            if (string.IsNullOrWhiteSpace(adminPassword))
+            {
+                logger.LogWarning(
+                    "No admin password configured, so no admin account was created. " +
+                    "Set one with: dotnet user-secrets set \"Admin:Password\" \"<password>\" " +
+                    "(or the Admin__Password environment variable).");
+                return;
+            }
+            await EnsureUserAsync(userManager, adminUserName, adminPassword, logger, AdminRole);
+        }
+
+        public static async Task SeedDemoDataAsync(SiteDbContext context, UserManager<AppUser> userManager, ILogger logger)
+        {
+            await EnsureUserAsync(userManager, DemoAdminUserName, DemoPassword, logger, AdminRole, DemoUserId(DemoAdminUserName));
+
+            var users = new List<AppUser>();
+            foreach (var name in DemoUserNames)
+            {
+                users.Add(await EnsureUserAsync(userManager, name, DemoPassword, logger, id: DemoUserId(name)));
+            }
+
+            if (await context.ForumPosts.AnyAsync())
+            {
+                return;
+            }
+
+            var now = DateTime.UtcNow;
+            var posts = new List<ForumPost>
+            {
+                new ForumPost
                 {
-                    await userManager.AddToRoleAsync(user, ROLE_NAME);
+                    Text = "Lefse is best with butter and sugar. Fight me.",
+                    Poster = users[0],
+                    PostDate = now.AddDays(-6),
+                    ForumReplies =
+                    {
+                        new ForumReply { ReplyText = "Cinnamon sugar is the only correct answer.", Replier = users[1], ReplyDate = now.AddDays(-5) },
+                        new ForumReply { ReplyText = "Lingonberry jam, every time.", Replier = users[2], ReplyDate = now.AddDays(-4) }
+                    },
+                    ForumRatings =
+                    {
+                        new ForumRating { Rating = 9, Rater = users[1] },
+                        new ForumRating { Rating = 7, Rater = users[2] }
+                    }
+                },
+                new ForumPost
+                {
+                    Text = "Has anyone tried making gravlax at home? How long do you cure it?",
+                    Poster = users[1],
+                    PostDate = now.AddDays(-3),
+                    ForumReplies =
+                    {
+                        new ForumReply { ReplyText = "Two to three days in the fridge, weighted down.", Replier = users[0], ReplyDate = now.AddDays(-2) }
+                    },
+                    ForumRatings =
+                    {
+                        new ForumRating { Rating = 8, Rater = users[0] }
+                    }
+                },
+                new ForumPost
+                {
+                    Text = "Kanelbullar recipe swap? Mine always come out too dry.",
+                    Poster = users[2],
+                    PostDate = now.AddDays(-1)
                 }
+            };
+
+            context.ForumPosts.AddRange(posts);
+            await context.SaveChangesAsync();
+        }
+
+        // Fixed IDs keep a demo login cookie valid after the demo database is reset.
+        private static string DemoUserId(string userName) => "demo-" + userName.ToLowerInvariant();
+
+        private static async Task EnsureRoleAsync(RoleManager<IdentityRole> roleManager, string roleName)
+        {
+            if (!await roleManager.RoleExistsAsync(roleName))
+            {
+                await roleManager.CreateAsync(new IdentityRole(roleName));
             }
         }
 
-        public static void Seed(this ModelBuilder modelBuilder)
+        private static async Task<AppUser> EnsureUserAsync(
+            UserManager<AppUser> userManager, string userName, string password, ILogger logger, string role = null, string id = null)
         {
-            // seed users
-            var user1 = new AppUser()
+            var user = await userManager.FindByNameAsync(userName);
+            if (user == null)
             {
-                Id = ID1,
-                UserName = "LeifE"
-            };
-            var user2 = new AppUser()
-            {
-                Id = ID2,
-                UserName = "SolaireA"
-            };
-            var user3 = new AppUser()
-            {
-                Id = ID3,
-                UserName = "LautrecC"
-            };
-
-            modelBuilder.Entity<AppUser>().HasData(
-                user1, user2, user3
-            );
-
-            // seed posts
-            modelBuilder.Entity<ForumPost>().HasData(
-                new
+                user = new AppUser { UserName = userName };
+                if (id != null)
                 {
-                    ForumPostId = 1,
-                    PosterId = ID1,
-                    Text = "Hello World",
-                    PostDate = DateTime.Parse("1/1/2022")
-                },
-                new
-                {
-                    ForumPostId = 2,
-                    PosterId = ID2,
-                    Text = "Seed Data",
-                    PostDate = DateTime.Parse("6/4/2021")
+                    user.Id = id;
                 }
-            );
-
+                var result = await userManager.CreateAsync(user, password);
+                if (!result.Succeeded)
+                {
+                    logger.LogError("Could not create user {UserName}: {Errors}", userName,
+                        string.Join(" ", result.Errors.Select(e => e.Description)));
+                    return null;
+                }
+            }
+            if (role != null && !await userManager.IsInRoleAsync(user, role))
+            {
+                await userManager.AddToRoleAsync(user, role);
+            }
+            return user;
         }
     }
 }
